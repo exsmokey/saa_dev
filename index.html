@@ -752,34 +752,92 @@
       text-align: center;
     }
 
-    /* Observations View FMI Links */
-    .obs-fmi-links {
+    /* Observations View FMI Link Card */
+    .obs-fmi-card {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 13px 16px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .obs-fmi-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      display: inline-flex;
+    .obs-fmi-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .obs-fmi-card:active {
+      transform: scale(0.99);
+    }
+
+    .obs-fmi-left {
+      display: flex;
       align-items: center;
-      gap: 3px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background-color: var(--card-bg);
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .obs-fmi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .obs-fmi-text {
+      min-width: 0;
+    }
+
+    .obs-fmi-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .obs-fmi-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .obs-fmi-cta {
+      background-color: var(--surface-2);
+      color: var(--accent);
       border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .obs-fmi-links a:hover {
+    .obs-fmi-card:hover .obs-fmi-cta {
       background-color: var(--accent-soft);
       border-color: var(--accent);
+    }
+
+    @media (min-width: 961px) {
+      #obs-grid .card {
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      #obs-grid .card.selected-obs-card {
+        border-color: var(--accent);
+      }
     }
 
     .obs-metrics-top {
@@ -922,6 +980,25 @@
       .card {
         padding: 13px 10px;
       }
+      .obs-fmi-card {
+        padding: 11px 12px;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .obs-fmi-icon {
+        width: 34px;
+        height: 34px;
+      }
+      .obs-fmi-title {
+        font-size: 0.86rem;
+      }
+      .obs-fmi-desc {
+        font-size: 0.72rem;
+      }
+      .obs-fmi-cta {
+        padding: 6px 9px;
+        font-size: 0.74rem;
+      }
       .day-row {
         grid-template-columns: 4.3rem 1.35rem 1fr 4.5rem 0.7rem;
         gap: 4px;
@@ -947,7 +1024,7 @@
       <div class="header-top">
         <div class="title-block">
           <h1 id="page-title">10 vrk sääennuste</h1>
-          <p class="subtitle">Katajanokka &amp; Sammatti · MET Norway</p>
+          <p class="subtitle" id="page-subtitle">Katajanokka &amp; Sammatti · MET Norway</p>
         </div>
         <div class="header-actions">
           <span class="updated" id="updated-time">Haetaan...</span>
@@ -1016,14 +1093,10 @@
 
     <!-- SÄÄHAVAINNOT-NÄKYMÄ -->
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
-      <div class="obs-fmi-links">
-        <span>Ilmatieteen laitoksen sääsivu:</span>
-        <a href="https://www.ilmatieteenlaitos.fi/saa/helsinki/katajanokka" target="_blank" rel="noopener noreferrer">Katajanokka ↗</a>
-        <a href="https://www.ilmatieteenlaitos.fi/saa/lohja/sammatti" target="_blank" rel="noopener noreferrer">Sammatti ↗</a>
-      </div>
+      <div id="obs-fmi-card-container"></div>
 
       <div class="grid" id="obs-grid" data-mobile-view="katajanokka">
-        <section class="card loc-katajanokka" id="obs-card-katajanokka">
+        <section class="card loc-katajanokka selected-obs-card" id="obs-card-katajanokka" onclick="setMobileTab('katajanokka')">
           <div class="card-header">
             <div>
               <h2>Katajanokka (Helsinki Kaisaniemi)</h2>
@@ -1033,7 +1106,7 @@
           <div class="status">Haetaan säähavaintoja...</div>
         </section>
 
-        <section class="card loc-sammatti" id="obs-card-sammatti">
+        <section class="card loc-sammatti" id="obs-card-sammatti" onclick="setMobileTab('sammatti')">
           <div class="card-header">
             <div>
               <h2>Myllykylä (Lohja Porla)</h2>
@@ -1063,6 +1136,9 @@
         fmiQuery: "fmisid=100971",
         fmiBackupQuery: "fmisid=101004",
         fmiBackupName: "Kumpula",
+        fmiPageUrl: "https://www.ilmatieteenlaitos.fi/saa/helsinki/katajanokka",
+        fmiCardTitle: "Ilmatieteen laitos – Katajanokka",
+        fmiCardDesc: "Paikallissää, säätutka ja varoitukset",
         lat: 60.167,
         lon: 24.968
       },
@@ -1077,6 +1153,9 @@
         fmiQuery: "place=Lohja",
         fmiBackupQuery: "fmisid=100996",
         fmiBackupName: "Vihti Maasoja",
+        fmiPageUrl: "https://www.ilmatieteenlaitos.fi/saa/lohja/sammatti",
+        fmiCardTitle: "Ilmatieteen laitos – Sammatti",
+        fmiCardDesc: "Paikallissää, säätutka ja varoitukset",
         lat: 60.334,
         lon: 23.785
       }
@@ -1085,14 +1164,43 @@
     const WEEKDAYS = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
     let weatherStore = {};
     let currentView = "forecast";
+    let activeLocationKey = "katajanokka";
+
+    function renderObsFmiCard(tabKey) {
+      const container = document.getElementById("obs-fmi-card-container");
+      if (!container) return;
+
+      const loc = LOCATIONS.find(l => l.key === tabKey) || LOCATIONS[0];
+      container.innerHTML = `
+        <a class="card obs-fmi-card" href="${loc.fmiPageUrl}" target="_blank" rel="noopener noreferrer">
+          <div class="obs-fmi-left">
+            <div class="obs-fmi-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="5"/>
+                <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+                <path d="M12 12l6.2-6.2"/>
+              </svg>
+            </div>
+            <div class="obs-fmi-text">
+              <div class="obs-fmi-title">${loc.fmiCardTitle}</div>
+              <div class="obs-fmi-desc">${loc.fmiCardDesc} · ilmatieteenlaitos.fi</div>
+            </div>
+          </div>
+          <span class="obs-fmi-cta">Sää &amp; tutka ↗</span>
+        </a>
+      `;
+    }
 
     function initSavedPreferences() {
+      let initialTab = "katajanokka";
       try {
         const savedTab = localStorage.getItem("weather_mobile_tab");
         if (savedTab === "katajanokka" || savedTab === "sammatti") {
-          setMobileTab(savedTab, false);
+          initialTab = savedTab;
         }
       } catch (e) {}
+      setMobileTab(initialTab, false);
     }
 
     function getPrecipIntensity(code, precipMm = null, snowCm = null, isDaily = false) {
@@ -1148,7 +1256,6 @@
         <path d="M8.5 14.5h8.4a3.3 3.3 0 0 0 .35-6.58A4.6 4.6 0 0 0 8.2 7.1a3.7 3.7 0 0 0 .3 7.4Z" stroke="#64748b" fill="#94a3b8" fill-opacity="0.24"/>
       `;
 
-      // If weather code is cloudy/partly cloudy (2 or 3) but measurable precip is forecast, show light precip icon
       let effectiveCode = code;
       if ((code === 2 || code === 3) && precipMm !== null && precipMm >= (isDaily ? 0.5 : 0.2)) {
         effectiveCode = (snowCm ?? 0) >= (isDaily ? 0.4 : 0.15) ? 71 : 61;
@@ -1176,19 +1283,15 @@
 
       const intensity = getPrecipIntensity(effectiveCode, precipMm, snowCm, isDaily);
 
-      // Snow showers (sun + cloud + 1..3 snowflakes)
       if (effectiveCode === 85 || effectiveCode === 86) {
         return `<svg ${s}>${showerSunCloud}${renderSnowflakesSvg(intensity)}</svg>`;
       }
-      // Snow (cloud + 1..3 snowflakes)
       if ((effectiveCode >= 71 && effectiveCode <= 77) || ((snowCm ?? 0) >= (isDaily ? 0.5 : 0.2) && (precipMm ?? 0) > 0)) {
         return `<svg ${s}>${cloudBase}${renderSnowflakesSvg(intensity)}</svg>`;
       }
-      // Rain showers (sun + cloud + 1..3 raindrops)
       if (effectiveCode >= 80 && effectiveCode <= 82) {
         return `<svg ${s}>${showerSunCloud}${renderRaindropsSvg(intensity)}</svg>`;
       }
-      // Rain / drizzle (cloud + 1..3 raindrops)
       return `<svg ${s}>${cloudBase}${renderRaindropsSvg(intensity)}</svg>`;
     }
 
@@ -1344,6 +1447,7 @@
     }
 
     function setMobileTab(tabKey, persist = true) {
+      activeLocationKey = tabKey;
       const forecastGrid = document.getElementById("weather-grid");
       const obsGrid = document.getElementById("obs-grid");
       forecastGrid.setAttribute("data-mobile-view", tabKey);
@@ -1352,6 +1456,13 @@
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabKey);
       });
+
+      const obsKatajanokka = document.getElementById("obs-card-katajanokka");
+      const obsSammatti = document.getElementById("obs-card-sammatti");
+      if (obsKatajanokka) obsKatajanokka.classList.toggle("selected-obs-card", tabKey === "katajanokka");
+      if (obsSammatti) obsSammatti.classList.toggle("selected-obs-card", tabKey === "sammatti");
+
+      renderObsFmiCard(tabKey);
 
       if (persist) {
         try {
@@ -1365,6 +1476,7 @@
       const obsSection = document.getElementById("observations-section");
       const badgesBar = document.getElementById("sammatti-badges");
       const titleEl = document.getElementById("page-title");
+      const subtitleEl = document.getElementById("page-subtitle");
       const toggleBtn = document.getElementById("obs-toggle-btn");
 
       if (currentView === "forecast") {
@@ -1373,7 +1485,9 @@
         badgesBar.classList.add("hidden");
         obsSection.classList.remove("hidden");
         titleEl.textContent = "Säähavainnot";
+        if (subtitleEl) subtitleEl.textContent = "Katajanokka & Sammatti · Ilmatieteen laitos";
         toggleBtn.innerHTML = "📅 Ennuste";
+        renderObsFmiCard(activeLocationKey);
         loadAllObservations();
       } else {
         currentView = "forecast";
@@ -1381,6 +1495,7 @@
         forecastGrid.classList.remove("hidden");
         badgesBar.classList.remove("hidden");
         titleEl.textContent = "10 vrk sääennuste";
+        if (subtitleEl) subtitleEl.textContent = "Katajanokka & Sammatti · MET Norway";
         toggleBtn.innerHTML = "📡 Havainnot";
       }
     }
