@@ -29,7 +29,6 @@
       --accent-soft: rgba(2, 132, 199, 0.12);
       --warm: #dc2626;
       --cold: #2563eb;
-      --track-bg: #e2e8f0;
       --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
       --badge-cold-bg: #eff6ff;
       --badge-cold-border: #bfdbfe;
@@ -56,7 +55,6 @@
         --accent-soft: rgba(56, 189, 248, 0.16);
         --warm: #f87171;
         --cold: #60a5fa;
-        --track-bg: #1e293b;
         --shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
         --badge-cold-bg: rgba(37, 99, 235, 0.16);
         --badge-cold-border: rgba(96, 165, 250, 0.35);
@@ -83,7 +81,6 @@
       --accent-soft: rgba(56, 189, 248, 0.16);
       --warm: #f87171;
       --cold: #60a5fa;
-      --track-bg: #1e293b;
       --shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
       --badge-cold-bg: rgba(37, 99, 235, 0.16);
       --badge-cold-border: rgba(96, 165, 250, 0.35);
@@ -534,10 +531,10 @@
 
     .day-row {
       display: grid;
-      grid-template-columns: 4.8rem 1.55rem minmax(4.6rem, 1.2fr) 4.9rem 0.75rem;
+      grid-template-columns: 1fr 1.7rem auto 5.2rem 0.75rem;
       align-items: center;
-      gap: 6px;
-      padding: 9px 4px;
+      gap: 8px;
+      padding: 9px 6px;
       font-size: 0.9rem;
       cursor: pointer;
       user-select: none;
@@ -576,51 +573,43 @@
       height: 30px;
     }
 
-    .temp-range-cell {
-      display: flex;
-      align-items: center;
+    .temp-pair {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
       gap: 4px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    .range-min {
-      width: 1.6rem;
+    .temp-max {
+      min-width: 2.15rem;
       text-align: right;
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .range-max {
-      width: 1.6rem;
-      text-align: left;
-      font-size: 0.86rem;
+      font-size: 0.96rem;
       font-weight: 800;
     }
 
-    .range-max.above-zero {
+    .temp-max.above-zero {
       color: var(--warm);
     }
 
-    .range-max.below-zero {
+    .temp-max.below-zero {
       color: var(--cold);
     }
 
-    .range-track {
-      flex: 1;
-      height: 6px;
-      background-color: var(--track-bg);
-      border-radius: 999px;
-      position: relative;
-      overflow: hidden;
-      min-width: 20px;
+    .temp-sep {
+      font-size: 0.82rem;
+      color: var(--muted);
+      opacity: 0.45;
+      font-weight: 400;
     }
 
-    .range-fill {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      border-radius: 999px;
+    .temp-min {
+      min-width: 2.05rem;
+      text-align: left;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .details {
@@ -1000,13 +989,20 @@
         font-size: 0.74rem;
       }
       .day-row {
-        grid-template-columns: 4.3rem 1.35rem 1fr 4.5rem 0.7rem;
+        grid-template-columns: 1fr 1.45rem auto 4.5rem 0.7rem;
         gap: 4px;
         padding: 8px 2px;
       }
-      .range-min,
-      .range-max {
-        width: 1.5rem;
+      .temp-pair {
+        gap: 3px;
+      }
+      .temp-max {
+        min-width: 2rem;
+        font-size: 0.92rem;
+      }
+      .temp-min {
+        min-width: 1.9rem;
+        font-size: 0.82rem;
       }
       .hourly-panel {
         padding: 8px 4px;
@@ -1583,12 +1579,6 @@
       bindBadgeClick(document.getElementById("badge-max-rain"), rainIdx);
     }
 
-    function getRangeGradient(minT, maxT) {
-      const c1 = minT <= -10 ? "#1d4ed8" : minT <= 0 ? "#3b82f6" : minT <= 10 ? "#38bdf8" : "#f59e0b";
-      const c2 = maxT <= 0 ? "#60a5fa" : maxT <= 10 ? "#34d399" : maxT <= 18 ? "#fbbf24" : "#ef4444";
-      return `linear-gradient(90deg, ${c1}, ${c2})`;
-    }
-
     function renderSvgTempPrecipChart(pointsData, captionTitle) {
       if (!pointsData || pointsData.length < 2) return "";
 
@@ -1704,9 +1694,7 @@
       return chartHtml + rowsHtml;
     }
 
-    function renderAllCards(globalMin, globalMax) {
-      const span = Math.max(globalMax - globalMin, 1);
-
+    function renderAllCards() {
       LOCATIONS.forEach(loc => {
         const payload = weatherStore[loc.id];
         if (!payload) return;
@@ -1727,12 +1715,8 @@
           const wind = daily.wind_speed_10m_max[i] ?? 0;
           const gust = daily.wind_gusts_10m_max ? daily.wind_gusts_10m_max[i] : null;
           const dir = daily.wind_direction_10m_dominant ? daily.wind_direction_10m_dominant[i] : null;
-          const tempClass = maxTemp > 0 ? "above-zero" : "below-zero";
+          const maxClass = maxTemp > 0 ? "above-zero" : "below-zero";
           const hours = hourlyByDate[dateStr] || [];
-
-          const leftPct = ((minTemp - globalMin) / span) * 100;
-          const widthPct = Math.max(((maxTemp - minTemp) / span) * 100, 7);
-          const gradient = getRangeGradient(minTemp, maxTemp);
 
           const precipHtml = snowCm >= 0.5
             ? `<span class="snow-tag">❄️ ${precip} mm</span>`
@@ -1750,12 +1734,10 @@
                 <div class="weather-icon-box">
                   ${getWeatherSvg(daily.weather_code[i], 26, precipNum, snowCm, true)}
                 </div>
-                <div class="temp-range-cell">
-                  <span class="range-min">${formatTemp(minTemp)}</span>
-                  <div class="range-track">
-                    <div class="range-fill" style="left: ${leftPct.toFixed(1)}%; width: ${widthPct.toFixed(1)}%; background: ${gradient};"></div>
-                  </div>
-                  <span class="range-max ${tempClass}">${formatTemp(maxTemp)}</span>
+                <div class="temp-pair" title="Ylin ${formatTemp(maxTemp)} / alin ${formatTemp(minTemp)}">
+                  <span class="temp-max ${maxClass}">${formatTemp(maxTemp)}</span>
+                  <span class="temp-sep">/</span>
+                  <span class="temp-min">${formatTemp(minTemp)}</span>
                 </div>
                 <div class="details">
                   ${precipHtml}
@@ -1908,17 +1890,8 @@
         loadWeatherWarnings()
       ]);
 
-      let allMins = [];
-      let allMaxs = [];
-      Object.values(weatherStore).forEach(entry => {
-        if (entry && entry.daily) {
-          allMins.push(...entry.daily.temperature_2m_min);
-          allMaxs.push(...entry.daily.temperature_2m_max);
-        }
-      });
-
-      if (allMins.length > 0 && allMaxs.length > 0) {
-        renderAllCards(Math.min(...allMins), Math.max(...allMaxs));
+      if (Object.keys(weatherStore).length > 0) {
+        renderAllCards();
       }
 
       const now = new Date();
