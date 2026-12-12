@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>10 päivän sääennuste – Katajanokka, Sammatti &amp; Oma sijainti</title>
+  <title>10 päivän sääennuste – Katajanokka, Sammatti &amp; Haku</title>
   <meta name="description" content="10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja suora sadetutka.">
   <meta name="theme-color" content="#0284c7" id="meta-theme-color">
   <meta name="mobile-web-app-capable" content="yes">
@@ -449,15 +449,15 @@
 
     @media (max-width: 960px) {
       .grid[data-mobile-view="katajanokka"] .loc-sammatti,
-      .grid[data-mobile-view="katajanokka"] .loc-my-location {
+      .grid[data-mobile-view="katajanokka"] .loc-search {
         display: none;
       }
       .grid[data-mobile-view="sammatti"] .loc-katajanokka,
-      .grid[data-mobile-view="sammatti"] .loc-my-location {
+      .grid[data-mobile-view="sammatti"] .loc-search {
         display: none;
       }
-      .grid[data-mobile-view="my-location"] .loc-katajanokka,
-      .grid[data-mobile-view="my-location"] .loc-sammatti {
+      .grid[data-mobile-view="search"] .loc-katajanokka,
+      .grid[data-mobile-view="search"] .loc-sammatti {
         display: none;
       }
     }
@@ -536,23 +536,6 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-    }
-
-    .gps-refresh-mini {
-      background: var(--surface-2);
-      color: var(--accent);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .gps-refresh-mini:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
     }
 
     .sun-pill {
@@ -829,9 +812,9 @@
       text-align: center;
     }
 
-    /* Location permission & manual fallback card inside My Location */
-    .location-perm-box {
-      padding: 16px 8px;
+    /* Location Search UI inside Search Card */
+    .search-empty-box {
+      padding: 18px 8px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -839,7 +822,7 @@
       gap: 10px;
     }
 
-    .location-perm-icon {
+    .search-empty-icon {
       width: 44px;
       height: 44px;
       border-radius: 13px;
@@ -848,43 +831,37 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
     }
 
-    .location-perm-title {
+    .search-empty-title {
       font-size: 0.96rem;
       font-weight: 800;
       color: var(--text);
     }
 
-    .location-perm-desc {
+    .search-empty-desc {
       font-size: 0.8rem;
       color: var(--muted);
       max-width: 360px;
       line-height: 1.4;
     }
 
-    .location-perm-hint {
-      font-size: 0.74rem;
-      color: var(--warn-text);
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      border-radius: 9px;
-      padding: 8px 10px;
-      max-width: 380px;
-      line-height: 1.38;
-      text-align: left;
-    }
-
-    .manual-loc-form {
+    .search-loc-form {
       display: flex;
       gap: 6px;
       width: 100%;
-      max-width: 340px;
-      margin-top: 4px;
     }
 
-    .manual-loc-input {
+    .search-empty-box .search-loc-form {
+      max-width: 360px;
+    }
+
+    .search-inline-bar {
+      margin-bottom: 10px;
+    }
+
+    .search-loc-input {
       flex: 1;
       min-width: 0;
       background: var(--surface-2);
@@ -894,10 +871,45 @@
       padding: 7px 10px;
       font-size: 0.8rem;
       outline: none;
+      transition: border-color 0.15s ease;
     }
 
-    .manual-loc-input:focus {
+    .search-loc-input:focus {
       border-color: var(--accent);
+    }
+
+    .quick-cities {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+      max-width: 360px;
+    }
+
+    .quick-city-chip {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .quick-city-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .search-feedback {
+      font-size: 0.76rem;
+      color: var(--warm);
+      margin-top: 4px;
+      text-align: left;
     }
 
     /* Observations View Bottom Row (below Observation Cards): Radar + FMI Link Card */
@@ -1080,18 +1092,45 @@
       text-decoration: underline;
     }
 
-    .radar-pin {
-      background: var(--card-bg);
-      color: var(--text);
-      border: 2px solid var(--accent);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    /* Compact, unobtrusive map markers so radar clouds and map details stay clearly visible */
+    .radar-marker {
+      position: relative;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .radar-dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
       transform: translate(-50%, -50%);
-      display: inline-block;
+    }
+
+    .radar-label {
+      position: absolute;
+      left: 0;
+      top: 5px;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      opacity: 0.9;
+      white-space: nowrap;
+      text-shadow:
+        -1px -1px 0 var(--card-bg),
+         1px -1px 0 var(--card-bg),
+        -1px  1px 0 var(--card-bg),
+         1px  1px 0 var(--card-bg),
+         0    1px 3px rgba(0, 0, 0, 0.35);
     }
 
     /* Observations View FMI Link Card */
@@ -1731,12 +1770,12 @@
     <nav class="location-tabs" aria-label="Paikkakuntavalinta">
       <button class="tab-btn active" data-tab="katajanokka" onclick="selectLocationTab('katajanokka')"><span>Katajanokka</span></button>
       <button class="tab-btn" data-tab="sammatti" onclick="selectLocationTab('sammatti')"><span>Sammatti</span></button>
-      <button class="tab-btn" data-tab="my-location" id="tab-my-location" onclick="selectLocationTab('my-location')"><span>📍 Oma sijainti</span></button>
+      <button class="tab-btn" data-tab="search" id="tab-search" onclick="selectLocationTab('search')"><span>🔍 Hae</span></button>
     </nav>
 
     <!-- ENNUSTENÄKYMÄ -->
     <main class="grid" id="weather-grid" data-mobile-view="katajanokka">
-      <section class="card loc-katajanokka selected-loc-card" id="card-katajanokka" onclick="selectLocationTab('katajanokka', false)">
+      <section class="card loc-katajanokka selected-loc-card" id="card-katajanokka" onclick="selectLocationTab('katajanokka')">
         <div class="card-header">
           <div>
             <h2>Katajanokka, Helsinki</h2>
@@ -1746,7 +1785,7 @@
         <div class="status">Ladataan ennustetta...</div>
       </section>
 
-      <section class="card loc-sammatti" id="card-sammatti" onclick="selectLocationTab('sammatti', false)">
+      <section class="card loc-sammatti" id="card-sammatti" onclick="selectLocationTab('sammatti')">
         <div class="card-header">
           <div>
             <h2>Myllykylä, Sammatti</h2>
@@ -1756,21 +1795,20 @@
         <div class="status">Ladataan ennustetta...</div>
       </section>
 
-      <section class="card loc-my-location hidden" id="card-my-location" onclick="selectLocationTab('my-location', false)">
+      <section class="card loc-search hidden" id="card-search" onclick="selectLocationTab('search')">
         <div class="card-header">
           <div>
-            <h2>Oma sijainti</h2>
-            <p class="card-meta">Paikannetaan...</p>
+            <h2>Hae paikkakuntaa</h2>
+            <p class="card-meta">10 vrk ennuste ja säähavainnot</p>
           </div>
         </div>
-        <div class="status">Haetaan sijaintia...</div>
       </section>
     </main>
 
     <!-- SÄÄHAVAINNOT-NÄKYMÄ -->
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
       <div class="grid" id="obs-grid" data-mobile-view="katajanokka">
-        <section class="card loc-katajanokka selected-loc-card" id="obs-card-katajanokka" onclick="selectLocationTab('katajanokka', false)">
+        <section class="card loc-katajanokka selected-loc-card" id="obs-card-katajanokka" onclick="selectLocationTab('katajanokka')">
           <div class="card-header">
             <div>
               <h2>Katajanokka (Helsinki Kaisaniemi)</h2>
@@ -1780,7 +1818,7 @@
           <div class="status">Haetaan säähavaintoja...</div>
         </section>
 
-        <section class="card loc-sammatti" id="obs-card-sammatti" onclick="selectLocationTab('sammatti', false)">
+        <section class="card loc-sammatti" id="obs-card-sammatti" onclick="selectLocationTab('sammatti')">
           <div class="card-header">
             <div>
               <h2>Myllykylä (Lohja Porla)</h2>
@@ -1790,14 +1828,13 @@
           <div class="status">Haetaan säähavaintoja...</div>
         </section>
 
-        <section class="card loc-my-location hidden" id="obs-card-my-location" onclick="selectLocationTab('my-location', false)">
+        <section class="card loc-search hidden" id="obs-card-search" onclick="selectLocationTab('search')">
           <div class="card-header">
             <div>
-              <h2>Oma sijainti</h2>
+              <h2>Hae paikkakuntaa</h2>
               <p class="card-meta">Lähin havaintoasema</p>
             </div>
           </div>
-          <div class="status">Haetaan säähavaintoja...</div>
         </section>
       </div>
 
@@ -1844,7 +1881,7 @@
       Sääennuste: MET Norway / Open-Meteo.com · Säähavainnot: Ilmatieteen laitos (avoin data) · Sadetutka: RainViewer
     </footer>
 
-    <!-- Asenna-painike ennustesivun alimmaisena (poistettu havainnot-sivulta) -->
+    <!-- Asenna-painike ennustesivun alimmaisena -->
     <div class="forecast-install-bar" id="forecast-install-section">
       <button class="btn btn-install-bottom" id="install-app-btn" onclick="triggerPwaInstall()" title="Lisää sovellus kotinäytölle">📲 Asenna sovellus kotinäytölle</button>
     </div>
@@ -1949,7 +1986,7 @@
       }
     ];
 
-    let myLocationObj = null;
+    let searchedLocationObj = null;
 
     const WEEKDAYS = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
     let weatherStore = {};
@@ -1971,8 +2008,16 @@
     let radarMarkersLayer = null;
     let radarResizeObserver = null;
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function getAllLocations() {
-      return myLocationObj ? [...BASE_LOCATIONS, myLocationObj] : [...BASE_LOCATIONS];
+      return searchedLocationObj ? [...BASE_LOCATIONS, searchedLocationObj] : [...BASE_LOCATIONS];
     }
 
     function getLocationByKey(key) {
@@ -1990,7 +2035,7 @@
         .replace(/^-+|-+$/g, "");
     }
 
-    function buildMyLocationObject(lat, lon, displayName, shortName, city, isManual = false) {
+    function buildSearchedLocationObject(lat, lon, displayName, shortName, city) {
       const citySlug = slugifyFinnish(city || shortName);
       const fmiUrl = citySlug
         ? `https://www.ilmatieteenlaitos.fi/saa/${citySlug}`
@@ -1998,11 +2043,10 @@
       const bbox = `${(lon - 0.35).toFixed(3)},${(lat - 0.25).toFixed(3)},${(lon + 0.35).toFixed(3)},${(lat + 0.25).toFixed(3)}`;
 
       return {
-        id: "card-my-location",
-        obsId: "obs-card-my-location",
-        key: "my-location",
-        isMyLocation: true,
-        isManual: isManual,
+        id: "card-search",
+        obsId: "obs-card-search",
+        key: "search",
+        isSearched: true,
         name: displayName,
         shortName: shortName,
         stationTitle: `${shortName} (lähin asema)`,
@@ -2173,7 +2217,7 @@
       document.getElementById("install-modal").classList.add("hidden");
     }
 
-    /* ================= THEME & LOCATION TABS ================= */
+    /* ================= THEME, TABS & LOCATION SEARCH ================= */
     function syncMetaThemeColor() {
       const root = document.documentElement;
       const explicit = root.getAttribute("data-theme");
@@ -2202,18 +2246,74 @@
     }
 
     function updateGridColumnsLayout() {
-      const hasThree = Boolean(myLocationObj);
+      const showThirdCard = Boolean(searchedLocationObj) || activeLocationKey === "search";
       const wGrid = document.getElementById("weather-grid");
       const oGrid = document.getElementById("obs-grid");
-      if (wGrid) wGrid.classList.toggle("has-three", hasThree);
-      if (oGrid) oGrid.classList.toggle("has-three", hasThree);
+      const searchCard = document.getElementById("card-search");
+      const searchObsCard = document.getElementById("obs-card-search");
+
+      if (wGrid) wGrid.classList.toggle("has-three", showThirdCard);
+      if (oGrid) oGrid.classList.toggle("has-three", showThirdCard);
+      if (searchCard) searchCard.classList.toggle("hidden", !showThirdCard);
+      if (searchObsCard) searchObsCard.classList.toggle("hidden", !showThirdCard);
+    }
+
+    function buildInlineSearchBarHtml(currentValue = "") {
+      return `
+        <div class="search-inline-bar" onclick="event.stopPropagation()">
+          <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
+            <input type="text" class="search-loc-input" value="${escapeHtml(currentValue)}" placeholder="Hae toista paikkakuntaa..." aria-label="Hae paikkakuntaa">
+            <button type="submit" class="btn btn-secondary">Hae</button>
+          </form>
+          <div class="search-feedback hidden"></div>
+        </div>
+      `;
+    }
+
+    function renderEmptySearchCards() {
+      const emptyInner = `
+        <div class="card-header">
+          <div>
+            <h2>Hae paikkakuntaa</h2>
+            <p class="card-meta">Valitse kaupunki, kunta tai kylä</p>
+          </div>
+        </div>
+        <div class="search-empty-box" onclick="event.stopPropagation()">
+          <div class="search-empty-icon" aria-hidden="true">🔍</div>
+          <div class="search-empty-title">Hae sääennuste ja havainnot</div>
+          <p class="search-empty-desc">Kirjoita paikkakunnan nimi nähdäksesi 10 päivän ennusteen, Ilmatieteen laitoksen säähavainnot sekä sijainnin sadetutkassa.</p>
+          <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
+            <input type="text" class="search-loc-input" placeholder="Esim. Tampere, Turku, Oulu..." aria-label="Paikkakunnan nimi">
+            <button type="submit" class="btn">Hae</button>
+          </form>
+          <div class="search-feedback hidden"></div>
+          <div class="quick-cities">
+            <button type="button" class="quick-city-chip" onclick="searchLocationByName('Tampere')">Tampere</button>
+            <button type="button" class="quick-city-chip" onclick="searchLocationByName('Turku')">Turku</button>
+            <button type="button" class="quick-city-chip" onclick="searchLocationByName('Oulu')">Oulu</button>
+            <button type="button" class="quick-city-chip" onclick="searchLocationByName('Rovaniemi')">Rovaniemi</button>
+          </div>
+        </div>
+      `;
+
+      const searchCard = document.getElementById("card-search");
+      const searchObsCard = document.getElementById("obs-card-search");
+      if (searchCard) searchCard.innerHTML = emptyInner;
+      if (searchObsCard) searchObsCard.innerHTML = emptyInner;
     }
 
     function renderObsFmiCard(tabKey) {
       const container = document.getElementById("obs-fmi-card-container");
       if (!container) return;
 
-      const loc = getLocationByKey(tabKey);
+      const loc = tabKey === "search" && !searchedLocationObj
+        ? {
+            fmiPageUrl: "https://www.ilmatieteenlaitos.fi/paikallissaa",
+            fmiCardTitle: "Ilmatieteen laitos – Paikallissää",
+            fmiCardDesc: "Hae paikkakuntaa yltä tai avaa Ilmatieteen laitoksen koko Suomen sää- ja tutkapalvelu."
+          }
+        : getLocationByKey(tabKey);
+
       container.innerHTML = `
         <a class="card obs-fmi-card" href="${loc.fmiPageUrl}" target="_blank" rel="noopener noreferrer">
           <div class="obs-fmi-top">
@@ -2249,403 +2349,159 @@
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabKey);
       });
 
-      ["katajanokka", "sammatti", "my-location"].forEach(key => {
+      ["katajanokka", "sammatti", "search"].forEach(key => {
         const fc = document.getElementById(`card-${key}`);
         const oc = document.getElementById(`obs-card-${key}`);
         if (fc) fc.classList.toggle("selected-loc-card", key === tabKey);
         if (oc) oc.classList.toggle("selected-loc-card", key === tabKey);
       });
 
+      updateGridColumnsLayout();
       updateLocationBadges(tabKey);
       renderObsFmiCard(tabKey);
 
-      if (persist && tabKey !== "my-location") {
+      if (persist) {
         try {
           localStorage.setItem("weather_mobile_tab", tabKey);
         } catch (e) {}
-      } else if (persist && tabKey === "my-location" && myLocationObj) {
-        try {
-          localStorage.setItem("weather_mobile_tab", "my-location");
-        } catch (e) {}
       }
     }
 
-    async function checkAndUseLocation(forcePrompt = true) {
-      if (window.self !== window.top) {
-        renderLocationPermissionUI("iframe");
-        return;
-      }
-
-      if (!window.isSecureContext && window.location.protocol !== "file:") {
-        renderLocationPermissionUI("insecure");
-        return;
-      }
-
-      if (!("geolocation" in navigator)) {
-        renderLocationPermissionUI("unsupported");
-        return;
-      }
-
-      if (navigator.permissions && typeof navigator.permissions.query === "function") {
-        try {
-          const permStatus = await navigator.permissions.query({ name: "geolocation" });
-          permStatus.onchange = () => {
-            if (permStatus.state === "granted") {
-              requestMyLocation(true);
-            } else if (permStatus.state === "denied") {
-              renderLocationPermissionUI("denied");
-            }
-          };
-
-          if (permStatus.state === "prompt") {
-            requestMyLocation(true);
-            return;
-          }
-
-          if (permStatus.state === "denied") {
-            if (!myLocationObj || !myLocationObj.isManual) {
-              renderLocationPermissionUI("denied");
-            }
-            if (forcePrompt) {
-              requestMyLocation(true);
-            }
-            return;
-          }
-
-          if (!myLocationObj || forcePrompt) {
-            requestMyLocation(true);
-          }
-          return;
-        } catch (e) {}
-      }
-
-      if (!myLocationObj || forcePrompt) {
-        requestMyLocation(true);
-      }
-    }
-
-    function selectLocationTab(tabKey, triggerGps = true) {
-      if (tabKey === "my-location") {
-        const myCard = document.getElementById("card-my-location");
-        const myObsCard = document.getElementById("obs-card-my-location");
-        if (myCard) myCard.classList.remove("hidden");
-        if (myObsCard) myObsCard.classList.remove("hidden");
-
-        applyLocationSelectionUI("my-location", true);
-
-        if (triggerGps) {
-          checkAndUseLocation(true);
-        }
-        return;
-      }
-
+    function selectLocationTab(tabKey) {
       applyLocationSelectionUI(tabKey, true);
+
+      if (tabKey === "search" && !searchedLocationObj) {
+        renderEmptySearchCards();
+        setTimeout(() => {
+          const visibleContainer = currentView === "observations"
+            ? document.getElementById("obs-card-search")
+            : document.getElementById("card-search");
+          const input = visibleContainer?.querySelector(".search-loc-input");
+          if (input) input.focus();
+        }, 40);
+      }
     }
 
-    function renderLocationPermissionUI(reason, detailMsg = "") {
-      const myCard = document.getElementById("card-my-location");
-      const myObsCard = document.getElementById("obs-card-my-location");
-      const tabBtn = document.getElementById("tab-my-location");
-
-      if (tabBtn) {
-        tabBtn.innerHTML = `<span>📍 ${myLocationObj ? myLocationObj.shortName : "Oma sijainti"}</span>`;
-      }
-
-      let title = "Sijaintioikeus tarvitaan";
-      let desc = "Salli sijainnin käyttö selaimessa, jotta paikallinen sääennuste ja havainnot voidaan hakea.";
-      let hint = "";
-      let showButton = true;
-
-      if (reason === "iframe") {
-        title = "Esikatseluikkuna estää GPS-paikannuksen";
-        desc = "Sovellus on avattu upotetussa ikkunassa. GPS-paikannus toimii, kun avaat sivun omassa selainikkunassa (esim. GitHub Pages -osoitteesta).";
-        hint = "Voit halutessasi hakea paikkakunnan myös käsin alta.";
-        showButton = false;
-      } else if (reason === "insecure") {
-        title = "Suojattu yhteys (HTTPS) vaaditaan";
-        desc = "Selaimet sallivat GPS-paikannuksen vain https://-osoitteissa tai localhost-palvelimella.";
-        hint = "Voit silti hakea paikkakunnan käsin alta.";
-        showButton = false;
-      } else if (reason === "unsupported") {
-        title = "GPS-paikannus ei ole tuettu";
-        desc = "Käyttämäsi selain tai laite ei tue automaattista paikannusta.";
-        showButton = false;
-      } else if (reason === "denied") {
-        title = "Sijaintioikeus estetty tai pois päältä";
-        desc = "Selain tai laite esti sijainnin käytön. Tarkista kaksi asiaa:";
-        hint = "<strong>1. Selain:</strong> Klikkaa osoitepalkin lukko-/asetuskuvaketta → <em>Sijainti</em> → <strong>Salli</strong> (Safari iOS: <em>Asetukset → Tietosuoja → Sijaintipalvelut → Safari</em>).<br><strong>2. Laite:</strong> Varmista, että Windowsin/macOS:n tai puhelimen omat <em>Sijaintipalvelut</em> ovat päällä.";
-      } else if (reason === "error") {
-        title = "Sijaintia ei saatu määritettyä";
-        desc = detailMsg || "GPS-koordinaatteja ei saatu haettua. Varmista että laitteen paikannus on päällä tai hae paikkakunta käsin.";
-      }
-
-      const btnHtml = showButton
-        ? `<button class="btn" onclick="event.stopPropagation(); requestMyLocation(true);">📍 Pyydä sijaintioikeudet</button>`
-        : "";
-      const hintHtml = hint ? `<div class="location-perm-hint">${hint}</div>` : "";
-
-      const manualFormHtml = `
-        <form class="manual-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchManualLocation(this);">
-          <input type="text" class="manual-loc-input" placeholder="Tai hae kunta (esim. Tampere)..." aria-label="Hae paikkakuntaa käsin">
-          <button type="submit" class="btn btn-secondary">Hae</button>
-        </form>
-      `;
-
-      const html = `
-        <div class="card-header">
-          <div>
-            <h2>Oma sijainti</h2>
-            <p class="card-meta">GPS-paikannus / paikkakuntahaku</p>
-          </div>
-        </div>
-        <div class="location-perm-box">
-          <div class="location-perm-icon" aria-hidden="true">📍</div>
-          <div class="location-perm-title">${title}</div>
-          <p class="location-perm-desc">${desc}</p>
-          ${btnHtml}
-          ${hintHtml}
-          ${manualFormHtml}
-        </div>
-      `;
-
-      if (myCard) myCard.innerHTML = html;
-      if (myObsCard) myObsCard.innerHTML = html;
+    function showSearchFeedback(msg) {
+      document.querySelectorAll(".search-feedback").forEach(el => {
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        } else {
+          el.textContent = "";
+          el.classList.add("hidden");
+        }
+      });
     }
 
-    async function searchManualLocation(formEl) {
-      const input = formEl.querySelector("input");
-      const query = (input?.value || "").trim();
+    async function searchLocationByName(rawQuery, formEl = null) {
+      const query = (rawQuery || "").trim();
       if (!query) return;
 
-      const submitBtn = formEl.querySelector("button");
+      showSearchFeedback("");
+      const submitBtn = formEl ? formEl.querySelector("button[type='submit']") : null;
+      const origBtnText = submitBtn ? submitBtn.textContent : "Hae";
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "...";
       }
 
       try {
-        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=fi&format=json`;
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=fi&format=json`;
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error("Haku epäonnistui");
         const data = await res.json();
-        const hit = data.results && data.results[0];
-        if (!hit) {
-          alert(`Paikkakuntaa "${query}" ei löytynyt.`);
+        const results = Array.isArray(data.results) ? data.results : [];
+
+        if (results.length === 0) {
+          showSearchFeedback(`Paikkakuntaa "${query}" ei löytynyt.`);
           return;
         }
 
+        // Prioritize Finnish matches when multiple places share the same name
+        const hit = results.find(r => r.country_code === "FI") || results[0];
         const displayName = hit.admin1 && hit.admin1.toLowerCase() !== hit.name.toLowerCase()
           ? `${hit.name}, ${hit.admin1}`
-          : hit.name;
+          : hit.country && hit.country_code !== "FI"
+            ? `${hit.name}, ${hit.country}`
+            : hit.name;
 
-        myLocationObj = buildMyLocationObject(hit.latitude, hit.longitude, displayName, hit.name, hit.name, true);
-        delete snowHistoryCache["my-location"];
+        searchedLocationObj = buildSearchedLocationObject(hit.latitude, hit.longitude, displayName, hit.name, hit.name);
+        delete snowHistoryCache["search"];
+
         try {
-          localStorage.setItem("weather_my_location", JSON.stringify({
+          localStorage.setItem("weather_searched_location", JSON.stringify({
             lat: hit.latitude,
             lon: hit.longitude,
             displayName,
             shortName: hit.name,
-            city: hit.name,
-            isManual: true
+            city: hit.name
           }));
         } catch (e) {}
 
-        const tabBtn = document.getElementById("tab-my-location");
-        if (tabBtn) tabBtn.innerHTML = `<span>📍 ${hit.name}</span>`;
-        updateGridColumnsLayout();
-        applyLocationSelectionUI("my-location", true);
+        const tabBtn = document.getElementById("tab-search");
+        if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(hit.name)}</span>`;
 
-        await fetchLocationWeather(myLocationObj);
-        renderAllCards();
-        updateLocationBadges("my-location");
-
-        if (currentView === "observations") {
-          await fetchLocationObservations(myLocationObj);
+        const subtitleEl = document.getElementById("page-subtitle");
+        if (subtitleEl) {
+          subtitleEl.textContent = currentView === "observations"
+            ? `Katajanokka, Sammatti & ${hit.name} · FMI`
+            : `Katajanokka, Sammatti & ${hit.name} · MET Norway`;
         }
+
+        applyLocationSelectionUI("search", true);
+
+        await Promise.all([
+          fetchLocationWeather(searchedLocationObj),
+          fetchLocationObservations(searchedLocationObj)
+        ]);
+
+        renderAllCards();
+        updateLocationBadges("search");
+        renderObsFmiCard("search");
         updateRadarMarkers();
       } catch (e) {
-        alert("Paikkakunnan haku epäonnistui. Tarkista verkkoyhteys.");
+        showSearchFeedback("Haku epäonnistui. Tarkista verkkoyhteys.");
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = "Hae";
-        }
-      }
-    }
-
-    async function reverseGeocodeFinnish(lat, lon) {
-      try {
-        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=fi`;
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("Geocode failed");
-        const data = await res.json();
-        const locality = (data.locality || "").trim();
-        const city = (data.city || data.principalSubdivision || "").trim();
-
-        if (locality && city && locality.toLowerCase() !== city.toLowerCase()) {
-          return { displayName: `${locality}, ${city}`, shortName: locality, city };
-        }
-        if (city || locality) {
-          const single = city || locality;
-          return { displayName: single, shortName: single, city: single };
-        }
-      } catch (e) {}
-
-      const fallback = `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`;
-      return { displayName: `Oma sijainti (${fallback})`, shortName: "Oma sijainti", city: "" };
-    }
-
-    function getPositionPromise(options) {
-      return new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, options);
-      });
-    }
-
-    async function requestMyLocation(forceFresh = true) {
-      const myCard = document.getElementById("card-my-location");
-      const myObsCard = document.getElementById("obs-card-my-location");
-      const tabBtn = document.getElementById("tab-my-location");
-
-      if (window.self !== window.top) {
-        renderLocationPermissionUI("iframe");
-        return;
-      }
-
-      if (!("geolocation" in navigator)) {
-        renderLocationPermissionUI("unsupported");
-        return;
-      }
-
-      if (tabBtn) tabBtn.innerHTML = `<span>📍 Haetaan...</span>`;
-      if (myCard && !myLocationObj) {
-        myCard.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>Oma sijainti</h2>
-              <p class="card-meta">Odottaa sijaintilupaa...</p>
-            </div>
-          </div>
-          <div class="status">Pyydetään sijaintioikeuksia ja haetaan GPS-koordinaatteja...</div>
-        `;
-      }
-      if (myObsCard && !myLocationObj) {
-        myObsCard.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>Oma sijainti</h2>
-              <p class="card-meta">Odottaa sijaintilupaa...</p>
-            </div>
-          </div>
-          <div class="status">Pyydetään sijaintioikeuksia...</div>
-        `;
-      }
-
-      try {
-        let pos;
-        try {
-          pos = await getPositionPromise({
-            enableHighAccuracy: false,
-            timeout: 8000,
-            maximumAge: forceFresh ? 0 : 600000
-          });
-        } catch (firstErr) {
-          if (firstErr.code === 1) throw firstErr;
-          // Retry with high accuracy / cached position if network location timed out
-          pos = await getPositionPromise({
-            enableHighAccuracy: true,
-            timeout: 14000,
-            maximumAge: 300000
-          });
-        }
-
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        const place = await reverseGeocodeFinnish(lat, lon);
-
-        myLocationObj = buildMyLocationObject(lat, lon, place.displayName, place.shortName, place.city, false);
-        delete snowHistoryCache["my-location"];
-        try {
-          localStorage.setItem("weather_my_location", JSON.stringify({
-            lat,
-            lon,
-            displayName: place.displayName,
-            shortName: place.shortName,
-            city: place.city,
-            isManual: false
-          }));
-        } catch (e) {}
-
-        if (tabBtn) tabBtn.innerHTML = `<span>📍 ${place.shortName}</span>`;
-        updateGridColumnsLayout();
-        applyLocationSelectionUI("my-location", true);
-
-        await fetchLocationWeather(myLocationObj);
-        renderAllCards();
-        updateLocationBadges("my-location");
-
-        if (currentView === "observations") {
-          await fetchLocationObservations(myLocationObj);
-        }
-        updateRadarMarkers();
-      } catch (err) {
-        if (err && err.code === 1) {
-          if (!myLocationObj || !myLocationObj.isManual) {
-            myLocationObj = null;
-            try {
-              localStorage.removeItem("weather_my_location");
-            } catch (e) {}
-            updateGridColumnsLayout();
-            renderLocationPermissionUI("denied");
-          }
-        } else {
-          if (!myLocationObj) {
-            renderLocationPermissionUI("error", "Sijainnin haku aikakatkaistiin tai GPS-signaalia ei löytynyt. Voit yrittää uudelleen tai hakea kunnan käsin.");
-          } else if (tabBtn) {
-            tabBtn.innerHTML = `<span>📍 ${myLocationObj.shortName}</span>`;
-          }
+          submitBtn.textContent = origBtnText;
         }
       }
     }
 
     function initSavedPreferences() {
       try {
-        const savedMyLoc = localStorage.getItem("weather_my_location");
-        if (savedMyLoc) {
-          const parsed = JSON.parse(savedMyLoc);
+        const savedSearch = localStorage.getItem("weather_searched_location");
+        if (savedSearch) {
+          const parsed = JSON.parse(savedSearch);
           if (parsed && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
-            myLocationObj = buildMyLocationObject(
+            searchedLocationObj = buildSearchedLocationObject(
               parsed.lat,
               parsed.lon,
-              parsed.displayName || "Oma sijainti",
-              parsed.shortName || "Oma sijainti",
-              parsed.city || "",
-              Boolean(parsed.isManual)
+              parsed.displayName || parsed.shortName || "Haettu kohde",
+              parsed.shortName || "Haettu",
+              parsed.city || parsed.shortName || ""
             );
-            const tabBtn = document.getElementById("tab-my-location");
-            if (tabBtn) tabBtn.innerHTML = `<span>📍 ${myLocationObj.shortName}</span>`;
-            const myCard = document.getElementById("card-my-location");
-            const myObsCard = document.getElementById("obs-card-my-location");
-            if (myCard) myCard.classList.remove("hidden");
-            if (myObsCard) myObsCard.classList.remove("hidden");
-            updateGridColumnsLayout();
+            const tabBtn = document.getElementById("tab-search");
+            if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(searchedLocationObj.shortName)}</span>`;
           }
         }
       } catch (e) {}
 
+      if (!searchedLocationObj) {
+        renderEmptySearchCards();
+      }
+
       let initialTab = "katajanokka";
       try {
         const savedTab = localStorage.getItem("weather_mobile_tab");
-        if (savedTab === "katajanokka" || savedTab === "sammatti" || savedTab === "my-location") {
+        if (savedTab === "katajanokka" || savedTab === "sammatti" || savedTab === "search") {
           initialTab = savedTab;
         }
       } catch (e) {}
 
-      if (initialTab === "my-location") {
-        selectLocationTab("my-location", !(myLocationObj && myLocationObj.isManual));
-      } else {
-        applyLocationSelectionUI(initialTab, false);
-      }
+      applyLocationSelectionUI(initialTab, false);
     }
 
     /* ================= WEATHER ICONS & FORMATTING ================= */
@@ -2887,11 +2743,14 @@
         updateInstallSectionVisibility();
         titleEl.textContent = "Säähavainnot & tutka";
         if (subtitleEl) {
-          subtitleEl.textContent = myLocationObj
-            ? `Katajanokka, Sammatti & ${myLocationObj.shortName} · FMI`
+          subtitleEl.textContent = searchedLocationObj
+            ? `Katajanokka, Sammatti & ${searchedLocationObj.shortName} · FMI`
             : "Katajanokka & Sammatti · Ilmatieteen laitos";
         }
         toggleBtn.innerHTML = "📅 Ennuste";
+        if (!searchedLocationObj) {
+          renderEmptySearchCards();
+        }
         renderObsFmiCard(activeLocationKey);
         initRadarMapIfNeeded();
         loadAllObservations();
@@ -2904,8 +2763,8 @@
         updateInstallSectionVisibility();
         titleEl.textContent = "10 vrk sääennuste";
         if (subtitleEl) {
-          subtitleEl.textContent = myLocationObj
-            ? `Katajanokka, Sammatti & ${myLocationObj.shortName} · MET Norway`
+          subtitleEl.textContent = searchedLocationObj
+            ? `Katajanokka, Sammatti & ${searchedLocationObj.shortName} · MET Norway`
             : "Katajanokka & Sammatti · MET Norway";
         }
         toggleBtn.innerHTML = "📡 Havainnot";
@@ -2932,7 +2791,7 @@
       const loc = getLocationByKey(locationKey);
       const grid = document.getElementById("weather-grid");
       if (grid.getAttribute("data-mobile-view") !== loc.key) {
-        selectLocationTab(loc.key, false);
+        selectLocationTab(loc.key);
       }
 
       const targetWrapper = document.querySelector(`#${loc.id} .day-wrapper[data-day-index="${dayIndex}"]`);
@@ -2961,7 +2820,6 @@
     }
 
     function updateLocationBadges(locationKey) {
-      const loc = getLocationByKey(locationKey);
       const minLabelEl = document.getElementById("badge-min-label");
       const rainLabelEl = document.getElementById("badge-rain-label");
       const minValEl = document.getElementById("badge-min-val");
@@ -2969,6 +2827,23 @@
       const rainValEl = document.getElementById("badge-rain-val");
       const rainSubEl = document.getElementById("badge-rain-sub");
 
+      if (locationKey === "search" && !searchedLocationObj) {
+        if (minLabelEl) minLabelEl.textContent = "🌡️ Hae paikkakunta";
+        if (rainLabelEl) rainLabelEl.textContent = "💧 Hae paikkakunta";
+        if (minValEl) {
+          minValEl.textContent = "--°";
+          minValEl.className = "stat-val";
+        }
+        if (minSubEl) minSubEl.textContent = "Kirjoita kunta";
+        if (rainValEl) {
+          rainValEl.textContent = "-- mm";
+          rainValEl.className = "stat-val";
+        }
+        if (rainSubEl) rainSubEl.textContent = "Kirjoita kunta";
+        return;
+      }
+
+      const loc = getLocationByKey(locationKey);
       if (minLabelEl) minLabelEl.textContent = `🌡️ ${loc.shortName} alin`;
       if (rainLabelEl) rainLabelEl.textContent = `💧 ${loc.shortName} sade`;
 
@@ -3222,18 +3097,17 @@
           ? `<span class="sun-pill" title="Päivän pituus tänään ${todaySun.duration}">☀️ ${todaySun.rise}–${todaySun.set} (${todaySun.duration})</span>`
           : `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`;
 
-        const gpsBtnHtml = loc.isMyLocation
-          ? `<button class="gps-refresh-mini" onclick="event.stopPropagation(); requestMyLocation(true);" title="Päivitä GPS-sijainti">↻ GPS</button>`
-          : "";
+        const inlineSearchHtml = loc.isSearched ? buildInlineSearchBarHtml(loc.shortName) : "";
 
         card.innerHTML = `
           <div class="card-header">
             <div>
-              <h2>${loc.name}</h2>
-              <div class="card-meta">${sunHeaderHtml}${gpsBtnHtml}</div>
+              <h2>${escapeHtml(loc.name)}</h2>
+              <div class="card-meta">${sunHeaderHtml}</div>
             </div>
             ${nowBadgeHtml}
           </div>
+          ${inlineSearchHtml}
           <div class="forecast-list">
             ${daysHtml}
           </div>
@@ -3268,13 +3142,15 @@
         }
       } catch (err) {
         if (card) {
+          const inlineSearchHtml = loc.isSearched ? buildInlineSearchBarHtml(loc.shortName) : "";
           card.innerHTML = `
             <div class="card-header">
               <div>
-                <h2>${loc.name}</h2>
+                <h2>${escapeHtml(loc.name)}</h2>
                 <p class="card-meta">${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</p>
               </div>
             </div>
+            ${inlineSearchHtml}
             <div class="status error">Säätietojen haku epäonnistui (${err.message}). Yritä päivittää hetken kuluttua.</div>
           `;
         }
@@ -3296,7 +3172,7 @@
         const xmlText = await res.text();
         const xml = new DOMParser().parseFromString(xmlText, "application/xml");
         const items = Array.from(xml.querySelectorAll("item"));
-        const myCity = (myLocationObj?.shortName || "").toLowerCase();
+        const searchedCity = (searchedLocationObj?.shortName || "").toLowerCase();
         const relevant = items.filter(item => {
           const text = (item.textContent || "").toLowerCase();
           return (
@@ -3305,7 +3181,7 @@
             text.includes("lohja") ||
             text.includes("sammatti") ||
             text.includes("suomenlahti") ||
-            (myCity && text.includes(myCity))
+            (searchedCity && text.includes(searchedCity))
           );
         });
 
@@ -3338,8 +3214,8 @@
 
       const subtitleEl = document.getElementById("page-subtitle");
       if (subtitleEl && currentView === "forecast") {
-        subtitleEl.textContent = myLocationObj
-          ? `Katajanokka, Sammatti & ${myLocationObj.shortName} · MET Norway`
+        subtitleEl.textContent = searchedLocationObj
+          ? `Katajanokka, Sammatti & ${searchedLocationObj.shortName} · MET Norway`
           : "Katajanokka & Sammatti · MET Norway";
       }
 
@@ -3408,10 +3284,10 @@
       getAllLocations().forEach(loc => {
         const icon = L.divIcon({
           className: "",
-          html: `<span class="radar-pin">${loc.shortName}</span>`,
+          html: `<div class="radar-marker"><span class="radar-dot"></span><span class="radar-label">${escapeHtml(loc.shortName)}</span></div>`,
           iconSize: [0, 0]
         });
-        L.marker([loc.lat, loc.lon], { icon }).addTo(radarMarkersLayer);
+        L.marker([loc.lat, loc.lon], { icon, interactive: false }).addTo(radarMarkersLayer);
       });
     }
 
@@ -3661,13 +3537,14 @@
       const start = new Date(Date.now() - 12 * 3600 * 1000);
       start.setUTCMinutes(0, 0, 0);
       const startIso = start.toISOString().replace(/\.\d{3}Z$/, "Z");
+      const inlineSearchHtml = loc.isSearched ? buildInlineSearchBarHtml(loc.shortName) : "";
 
       try {
         const rows = await fetchFmiStationRows(
           loc.fmiQuery,
           startIso,
-          loc.isMyLocation ? loc.lat : null,
-          loc.isMyLocation ? loc.lon : null
+          loc.isSearched ? loc.lat : null,
+          loc.isSearched ? loc.lon : null
         );
         if (rows.length === 0) {
           throw new Error("Ei havaintoja lähialueelta");
@@ -3744,10 +3621,11 @@
         card.innerHTML = `
           <div class="card-header">
             <div>
-              <h2>${loc.stationTitle}</h2>
+              <h2>${escapeHtml(loc.stationTitle)}</h2>
               <p class="card-meta">${loc.stationSub}${usedBackupNote} · klo ${formatHelsinkiHour(latest.time)}</p>
             </div>
           </div>
+          ${inlineSearchHtml}
 
           <div class="obs-metrics-top">
             <div class="obs-metric-box">
@@ -3797,10 +3675,11 @@
         card.innerHTML = `
           <div class="card-header">
             <div>
-              <h2>${loc.stationTitle}</h2>
+              <h2>${escapeHtml(loc.stationTitle)}</h2>
               <p class="card-meta">${loc.stationSub}</p>
             </div>
           </div>
+          ${inlineSearchHtml}
           <div class="status error">Havaintojen haku epäonnistui (${err.message}).</div>
         `;
       }
@@ -3887,8 +3766,8 @@
 
       let days = await fetch30DaySnowSeriesForQuery(
         loc.fmiQuery,
-        loc.isMyLocation ? loc.lat : null,
-        loc.isMyLocation ? loc.lon : null
+        loc.isSearched ? loc.lat : null,
+        loc.isSearched ? loc.lon : null
       );
       let stationUsed = loc.stationTitle;
 
@@ -3921,7 +3800,7 @@
       tabsEl.innerHTML = locs.map(l => `
         <button class="snow-modal-tab ${l.key === selectedKey ? "active" : ""}"
                 onclick="openSnowHistoryModal('${l.key}')">
-          ${l.isMyLocation ? "📍 " : ""}${l.shortName}
+          ${l.isSearched ? "🔍 " : ""}${escapeHtml(l.shortName)}
         </button>
       `).join("");
     }
