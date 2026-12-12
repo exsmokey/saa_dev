@@ -829,9 +829,9 @@
       text-align: center;
     }
 
-    /* Location permission prompt card inside My Location */
+    /* Location permission & manual fallback card inside My Location */
     .location-perm-box {
-      padding: 20px 12px;
+      padding: 16px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -860,7 +860,7 @@
     .location-perm-desc {
       font-size: 0.8rem;
       color: var(--muted);
-      max-width: 340px;
+      max-width: 360px;
       line-height: 1.4;
     }
 
@@ -871,8 +871,33 @@
       border: 1px solid var(--warn-border);
       border-radius: 9px;
       padding: 8px 10px;
-      max-width: 360px;
-      line-height: 1.35;
+      max-width: 380px;
+      line-height: 1.38;
+      text-align: left;
+    }
+
+    .manual-loc-form {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      max-width: 340px;
+      margin-top: 4px;
+    }
+
+    .manual-loc-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .manual-loc-input:focus {
+      border-color: var(--accent);
     }
 
     /* Observations View Bottom Row (below Observation Cards): Radar + FMI Link Card */
@@ -965,7 +990,6 @@
       max-height: none !important;
     }
 
-    /* Dark theme filter for detailed OSM / Voyager map tiles so coastlines, lakes & labels stay crisp */
     :root[data-theme="dark"] .radar-base-tiles.auto-dark {
       filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(1.12) saturate(0.85);
     }
@@ -1304,8 +1328,10 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
-      max-width: 420px;
+      max-width: 450px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
@@ -1476,12 +1502,22 @@
       margin-top: 2px;
     }
 
+    .install-env-notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      line-height: 1.38;
+    }
+
     .install-steps {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1643,15 +1679,11 @@
             </defs>
             <rect width="128" height="128" rx="30" fill="url(#logoSkyGrad)"/>
             <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
-            <!-- Subtle radar rings in sky -->
             <circle cx="82" cy="44" r="34" fill="none" stroke="#bae6fd" stroke-opacity="0.16" stroke-width="2"/>
             <circle cx="82" cy="44" r="46" fill="none" stroke="#bae6fd" stroke-opacity="0.1" stroke-width="2"/>
-            <!-- Nordic Sun -->
             <circle cx="82" cy="44" r="21" fill="url(#logoSunGrad)"/>
             <path d="M82 14v6M82 68v6M52 44h6M106 44h6M61 23l4 4M99 61l4 4M61 65l4-4M99 27l4-4" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Crisp Cloud -->
             <path d="M36 86h56a18.5 18.5 0 0 0 2.1-36.9A25.5 25.5 0 0 0 43.2 43.5 21.5 21.5 0 0 0 36 86Z" fill="url(#logoCloudGrad)"/>
-            <!-- Raindrops -->
             <path d="M48 95l-4.5 12M65 95l-4.5 12M82 95l-4.5 12" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
           </svg>
           <div class="title-block">
@@ -1842,7 +1874,7 @@
     </div>
   </div>
 
-  <!-- PWA Asennusohje-modaali (iOS / selaimet ilman automaattista promptia) -->
+  <!-- PWA Asennusohje-modaali -->
   <div class="modal-backdrop hidden" id="install-modal" onclick="if(event.target===this)closeInstallModal()">
     <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
       <div class="install-modal-head">
@@ -1868,9 +1900,11 @@
           <p>Toimii omana sovelluksena ilman selaimen osoitepalkkia</p>
         </div>
       </div>
+      <div id="install-env-notice" class="install-env-notice hidden"></div>
       <div class="install-steps">
-        <p><strong>iPhone / iPad (Safari):</strong> Napauta alareunan <strong>Jaa</strong>-kuvaketta (neliö ja nuoli ylös) ja valitse <strong>”Lisää Koti-valikkoon”</strong>.</p>
-        <p><strong>Android / Tietokone (Chrome / Edge):</strong> Avaa selaimen valikko (<strong>⋮</strong>) ja valitse <strong>”Asenna sovellus”</strong> tai <strong>”Lisää aloitusnäyttöön”</strong>.</p>
+        <p><strong>iPhone / iPad (Safari):</strong> Napauta alareunan <strong>Jaa</strong>-kuvaketta (neliö ja nuoli ylös) ja valitse <strong>”Lisää Koti-valikkoon”</strong>. <em>(Huom: iOS:ssä asennus toimii vain Safarissa, ei Chromessa.)</em></p>
+        <p><strong>Android (Chrome):</strong> Napauta oikean yläkulman <strong>⋮</strong>-valikkoa ja valitse <strong>”Lisää aloitusnäyttöön”</strong> tai <strong>”Asenna sovellus”</strong>.</p>
+        <p><strong>Tietokone (Chrome / Edge):</strong> Klikkaa osoitepalkin oikeassa reunassa olevaa asennuskuvaketta tai avaa valikko <strong>⋮ → Tallenna ja jaa → Asenna sivu sovelluksena</strong>.</p>
       </div>
       <button class="btn" onclick="closeInstallModal()">Selvä</button>
     </div>
@@ -1929,7 +1963,7 @@
     // Radar state
     let radarMap = null;
     let radarBaseLayer = null;
-    let radarBaseStyle = "osm"; // "osm" | "topo"
+    let radarBaseStyle = "osm";
     let radarFrameLayers = [];
     let radarFramesMeta = [];
     let radarCurrentIdx = 0;
@@ -1956,7 +1990,7 @@
         .replace(/^-+|-+$/g, "");
     }
 
-    function buildMyLocationObject(lat, lon, displayName, shortName, city) {
+    function buildMyLocationObject(lat, lon, displayName, shortName, city, isManual = false) {
       const citySlug = slugifyFinnish(city || shortName);
       const fmiUrl = citySlug
         ? `https://www.ilmatieteenlaitos.fi/saa/${citySlug}`
@@ -1968,6 +2002,7 @@
         obsId: "obs-card-my-location",
         key: "my-location",
         isMyLocation: true,
+        isManual: isManual,
         name: displayName,
         shortName: shortName,
         stationTitle: `${shortName} (lähin asema)`,
@@ -1984,7 +2019,33 @@
     }
 
     /* ================= PWA & APP ICON SETUP ================= */
+    function setManifestWithIcons(iconsArray) {
+      const manifestEl = document.getElementById("app-manifest");
+      if (!manifestEl) return;
+      const cleanUrl = window.location.href.split("#")[0];
+      const manifestObj = {
+        name: "10 vrk sääennuste – Katajanokka & Sammatti",
+        short_name: "Sääennuste",
+        description: "10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja sadetutka.",
+        start_url: cleanUrl,
+        scope: "./",
+        display: "standalone",
+        background_color: "#0b1120",
+        theme_color: "#0284c7",
+        orientation: "portrait-primary",
+        icons: iconsArray
+      };
+      manifestEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+    }
+
     function generateAppIconsAndManifest() {
+      const faviconHref = document.getElementById("app-favicon")?.getAttribute("href");
+      if (faviconHref) {
+        setManifestWithIcons([
+          { src: faviconHref, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
+        ]);
+      }
+
       const svgMarkup = `
         <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
           <defs>
@@ -2035,25 +2096,10 @@
         const appleIconEl = document.getElementById("apple-touch-icon");
         if (appleIconEl) appleIconEl.href = icon180;
 
-        const manifestObj = {
-          name: "10 vrk sääennuste – Katajanokka & Sammatti",
-          short_name: "Sääennuste",
-          description: "10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja sadetutka.",
-          start_url: window.location.href.split("#")[0],
-          display: "standalone",
-          background_color: "#0b1120",
-          theme_color: "#0284c7",
-          orientation: "portrait-primary",
-          icons: [
-            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-          ]
-        };
-
-        const manifestEl = document.getElementById("app-manifest");
-        if (manifestEl) {
-          manifestEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
-        }
+        setManifestWithIcons([
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]);
       };
       img.src = url;
     }
@@ -2077,6 +2123,8 @@
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
+        const btn = document.getElementById("install-app-btn");
+        if (btn) btn.textContent = "📲 Asenna sovellus nyt";
         updateInstallSectionVisibility();
       });
 
@@ -2095,9 +2143,30 @@
         if (choice && choice.outcome === "accepted") {
           deferredInstallPrompt = null;
         }
-      } else {
-        document.getElementById("install-modal").classList.remove("hidden");
+        return;
       }
+
+      const noticeEl = document.getElementById("install-env-notice");
+      if (noticeEl) {
+        const isIframe = window.self !== window.top;
+        const isFile = window.location.protocol === "file:";
+        const isInsecureHttp = window.location.protocol === "http:" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1";
+
+        if (isIframe) {
+          noticeEl.innerHTML = "<strong>Huomio (esikatseluikkuna):</strong> Sovellus on avattu esikatselukehyksen sisällä. Avaa sivu suoraan selaimen omassa välilehdessä (esim. GitHub Pages -osoitteesta), jotta asennus toimii.";
+          noticeEl.classList.remove("hidden");
+        } else if (isFile) {
+          noticeEl.innerHTML = "<strong>Huomio (paikallinen tiedosto):</strong> Olet avannut HTML-tiedoston suoraan koneelta (<code>file://</code>). Selaimet sallivat automaattisen sovellusasennuksen vain <strong>https://</strong>-osoitteesta (kuten GitHub Pages). Voit silti luoda pikakuvakkeen Chromessa: <strong>⋮ → Tallenna ja jaa → Luo pikakuvake</strong>.";
+          noticeEl.classList.remove("hidden");
+        } else if (isInsecureHttp) {
+          noticeEl.innerHTML = "<strong>Huomio (suojaamaton yhteys):</strong> Selaimet vaativat suojatun <strong>https://</strong>-yhteyden sovelluksen asentamiseen.";
+          noticeEl.classList.remove("hidden");
+        } else {
+          noticeEl.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("install-modal").classList.remove("hidden");
     }
 
     function closeInstallModal() {
@@ -2202,6 +2271,16 @@
     }
 
     async function checkAndUseLocation(forcePrompt = true) {
+      if (window.self !== window.top) {
+        renderLocationPermissionUI("iframe");
+        return;
+      }
+
+      if (!window.isSecureContext && window.location.protocol !== "file:") {
+        renderLocationPermissionUI("insecure");
+        return;
+      }
+
       if (!("geolocation" in navigator)) {
         renderLocationPermissionUI("unsupported");
         return;
@@ -2219,14 +2298,12 @@
           };
 
           if (permStatus.state === "prompt") {
-            // Sijaintioikeutta ei ole vielä myönnetty -> pyydetään lupa heti selaimelta
             requestMyLocation(true);
             return;
           }
 
           if (permStatus.state === "denied") {
-            // Sijaintioikeus on estetty -> näytetään selkeä kehote ja pyydetään uudelleen
-            if (!myLocationObj) {
+            if (!myLocationObj || !myLocationObj.isManual) {
               renderLocationPermissionUI("denied");
             }
             if (forcePrompt) {
@@ -2235,14 +2312,11 @@
             return;
           }
 
-          // permStatus.state === "granted"
           if (!myLocationObj || forcePrompt) {
             requestMyLocation(true);
           }
           return;
-        } catch (e) {
-          // Fallback selaimille, joissa permissions.query ei tue geolocationia (esim. Safari)
-        }
+        } catch (e) {}
       }
 
       if (!myLocationObj || forcePrompt) {
@@ -2282,17 +2356,27 @@
       let hint = "";
       let showButton = true;
 
-      if (reason === "unsupported") {
+      if (reason === "iframe") {
+        title = "Esikatseluikkuna estää GPS-paikannuksen";
+        desc = "Sovellus on avattu upotetussa ikkunassa. GPS-paikannus toimii, kun avaat sivun omassa selainikkunassa (esim. GitHub Pages -osoitteesta).";
+        hint = "Voit halutessasi hakea paikkakunnan myös käsin alta.";
+        showButton = false;
+      } else if (reason === "insecure") {
+        title = "Suojattu yhteys (HTTPS) vaaditaan";
+        desc = "Selaimet sallivat GPS-paikannuksen vain https://-osoitteissa tai localhost-palvelimella.";
+        hint = "Voit silti hakea paikkakunnan käsin alta.";
+        showButton = false;
+      } else if (reason === "unsupported") {
         title = "GPS-paikannus ei ole tuettu";
         desc = "Käyttämäsi selain tai laite ei tue automaattista paikannusta.";
         showButton = false;
       } else if (reason === "denied") {
-        title = "Sijaintioikeus on estetty";
-        desc = "Sovelluksella ei ole lupaa käyttää laitteen sijaintia. Salli sijainti selaimen osoitepalkin lukko-/sijaintikuvakkeesta ja paina alta.";
-        hint = "Vinkki: Jos selain ei avaa lupaikkunaa uudelleen, avaa selaimen sivustoasetukset ja vaihda Sijainti-asetukseksi ”Salli”.";
+        title = "Sijaintioikeus estetty tai pois päältä";
+        desc = "Selain tai laite esti sijainnin käytön. Tarkista kaksi asiaa:";
+        hint = "<strong>1. Selain:</strong> Klikkaa osoitepalkin lukko-/asetuskuvaketta → <em>Sijainti</em> → <strong>Salli</strong> (Safari iOS: <em>Asetukset → Tietosuoja → Sijaintipalvelut → Safari</em>).<br><strong>2. Laite:</strong> Varmista, että Windowsin/macOS:n tai puhelimen omat <em>Sijaintipalvelut</em> ovat päällä.";
       } else if (reason === "error") {
-        title = "Sijainnin määritys epäonnistui";
-        desc = detailMsg || "GPS-koordinaatteja ei saatu haettua. Varmista että laitteen paikannus on päällä.";
+        title = "Sijaintia ei saatu määritettyä";
+        desc = detailMsg || "GPS-koordinaatteja ei saatu haettua. Varmista että laitteen paikannus on päällä tai hae paikkakunta käsin.";
       }
 
       const btnHtml = showButton
@@ -2300,11 +2384,18 @@
         : "";
       const hintHtml = hint ? `<div class="location-perm-hint">${hint}</div>` : "";
 
+      const manualFormHtml = `
+        <form class="manual-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchManualLocation(this);">
+          <input type="text" class="manual-loc-input" placeholder="Tai hae kunta (esim. Tampere)..." aria-label="Hae paikkakuntaa käsin">
+          <button type="submit" class="btn btn-secondary">Hae</button>
+        </form>
+      `;
+
       const html = `
         <div class="card-header">
           <div>
             <h2>Oma sijainti</h2>
-            <p class="card-meta">GPS-paikannus</p>
+            <p class="card-meta">GPS-paikannus / paikkakuntahaku</p>
           </div>
         </div>
         <div class="location-perm-box">
@@ -2313,11 +2404,74 @@
           <p class="location-perm-desc">${desc}</p>
           ${btnHtml}
           ${hintHtml}
+          ${manualFormHtml}
         </div>
       `;
 
       if (myCard) myCard.innerHTML = html;
       if (myObsCard) myObsCard.innerHTML = html;
+    }
+
+    async function searchManualLocation(formEl) {
+      const input = formEl.querySelector("input");
+      const query = (input?.value || "").trim();
+      if (!query) return;
+
+      const submitBtn = formEl.querySelector("button");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "...";
+      }
+
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=fi&format=json`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Haku epäonnistui");
+        const data = await res.json();
+        const hit = data.results && data.results[0];
+        if (!hit) {
+          alert(`Paikkakuntaa "${query}" ei löytynyt.`);
+          return;
+        }
+
+        const displayName = hit.admin1 && hit.admin1.toLowerCase() !== hit.name.toLowerCase()
+          ? `${hit.name}, ${hit.admin1}`
+          : hit.name;
+
+        myLocationObj = buildMyLocationObject(hit.latitude, hit.longitude, displayName, hit.name, hit.name, true);
+        delete snowHistoryCache["my-location"];
+        try {
+          localStorage.setItem("weather_my_location", JSON.stringify({
+            lat: hit.latitude,
+            lon: hit.longitude,
+            displayName,
+            shortName: hit.name,
+            city: hit.name,
+            isManual: true
+          }));
+        } catch (e) {}
+
+        const tabBtn = document.getElementById("tab-my-location");
+        if (tabBtn) tabBtn.innerHTML = `<span>📍 ${hit.name}</span>`;
+        updateGridColumnsLayout();
+        applyLocationSelectionUI("my-location", true);
+
+        await fetchLocationWeather(myLocationObj);
+        renderAllCards();
+        updateLocationBadges("my-location");
+
+        if (currentView === "observations") {
+          await fetchLocationObservations(myLocationObj);
+        }
+        updateRadarMarkers();
+      } catch (e) {
+        alert("Paikkakunnan haku epäonnistui. Tarkista verkkoyhteys.");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Hae";
+        }
+      }
     }
 
     async function reverseGeocodeFinnish(lat, lon) {
@@ -2342,10 +2496,21 @@
       return { displayName: `Oma sijainti (${fallback})`, shortName: "Oma sijainti", city: "" };
     }
 
-    function requestMyLocation(forceFresh = true) {
+    function getPositionPromise(options) {
+      return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options);
+      });
+    }
+
+    async function requestMyLocation(forceFresh = true) {
       const myCard = document.getElementById("card-my-location");
       const myObsCard = document.getElementById("obs-card-my-location");
       const tabBtn = document.getElementById("tab-my-location");
+
+      if (window.self !== window.top) {
+        renderLocationPermissionUI("iframe");
+        return;
+      }
 
       if (!("geolocation" in navigator)) {
         renderLocationPermissionUI("unsupported");
@@ -2376,60 +2541,71 @@
         `;
       }
 
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          const place = await reverseGeocodeFinnish(lat, lon);
+      try {
+        let pos;
+        try {
+          pos = await getPositionPromise({
+            enableHighAccuracy: false,
+            timeout: 8000,
+            maximumAge: forceFresh ? 0 : 600000
+          });
+        } catch (firstErr) {
+          if (firstErr.code === 1) throw firstErr;
+          // Retry with high accuracy / cached position if network location timed out
+          pos = await getPositionPromise({
+            enableHighAccuracy: true,
+            timeout: 14000,
+            maximumAge: 300000
+          });
+        }
 
-          myLocationObj = buildMyLocationObject(lat, lon, place.displayName, place.shortName, place.city);
-          delete snowHistoryCache["my-location"];
-          try {
-            localStorage.setItem("weather_my_location", JSON.stringify({
-              lat,
-              lon,
-              displayName: place.displayName,
-              shortName: place.shortName,
-              city: place.city
-            }));
-          } catch (e) {}
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const place = await reverseGeocodeFinnish(lat, lon);
 
-          if (tabBtn) tabBtn.innerHTML = `<span>📍 ${place.shortName}</span>`;
-          updateGridColumnsLayout();
-          applyLocationSelectionUI("my-location", true);
+        myLocationObj = buildMyLocationObject(lat, lon, place.displayName, place.shortName, place.city, false);
+        delete snowHistoryCache["my-location"];
+        try {
+          localStorage.setItem("weather_my_location", JSON.stringify({
+            lat,
+            lon,
+            displayName: place.displayName,
+            shortName: place.shortName,
+            city: place.city,
+            isManual: false
+          }));
+        } catch (e) {}
 
-          await fetchLocationWeather(myLocationObj);
-          renderAllCards();
-          updateLocationBadges("my-location");
+        if (tabBtn) tabBtn.innerHTML = `<span>📍 ${place.shortName}</span>`;
+        updateGridColumnsLayout();
+        applyLocationSelectionUI("my-location", true);
 
-          if (currentView === "observations") {
-            await fetchLocationObservations(myLocationObj);
-          }
-          updateRadarMarkers();
-        },
-        (err) => {
-          if (err.code === 1) {
-            // PERMISSION_DENIED: tyhjennetään vanha välimuistisijainti jotta käyttäjä näkee selkeän lupakehotteen
+        await fetchLocationWeather(myLocationObj);
+        renderAllCards();
+        updateLocationBadges("my-location");
+
+        if (currentView === "observations") {
+          await fetchLocationObservations(myLocationObj);
+        }
+        updateRadarMarkers();
+      } catch (err) {
+        if (err && err.code === 1) {
+          if (!myLocationObj || !myLocationObj.isManual) {
             myLocationObj = null;
             try {
               localStorage.removeItem("weather_my_location");
             } catch (e) {}
             updateGridColumnsLayout();
             renderLocationPermissionUI("denied");
-          } else {
-            if (!myLocationObj) {
-              renderLocationPermissionUI("error", "Sijainnin haku aikakatkaistiin tai GPS-signaalia ei löytynyt.");
-            } else if (tabBtn) {
-              tabBtn.innerHTML = `<span>📍 ${myLocationObj.shortName}</span>`;
-            }
           }
-        },
-        {
-          enableHighAccuracy: false,
-          timeout: 12000,
-          maximumAge: forceFresh ? 0 : 600000
+        } else {
+          if (!myLocationObj) {
+            renderLocationPermissionUI("error", "Sijainnin haku aikakatkaistiin tai GPS-signaalia ei löytynyt. Voit yrittää uudelleen tai hakea kunnan käsin.");
+          } else if (tabBtn) {
+            tabBtn.innerHTML = `<span>📍 ${myLocationObj.shortName}</span>`;
+          }
         }
-      );
+      }
     }
 
     function initSavedPreferences() {
@@ -2443,7 +2619,8 @@
               parsed.lon,
               parsed.displayName || "Oma sijainti",
               parsed.shortName || "Oma sijainti",
-              parsed.city || ""
+              parsed.city || "",
+              Boolean(parsed.isManual)
             );
             const tabBtn = document.getElementById("tab-my-location");
             if (tabBtn) tabBtn.innerHTML = `<span>📍 ${myLocationObj.shortName}</span>`;
@@ -2465,7 +2642,7 @@
       } catch (e) {}
 
       if (initialTab === "my-location") {
-        selectLocationTab("my-location", true);
+        selectLocationTab("my-location", !(myLocationObj && myLocationObj.isManual));
       } else {
         applyLocationSelectionUI(initialTab, false);
       }
