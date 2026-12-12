@@ -2,8 +2,18 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>10 päivän sääennuste – Katajanokka & Sammatti</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>10 päivän sääennuste – Katajanokka, Sammatti &amp; Oma sijainti</title>
+  <meta name="description" content="10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja suora sadetutka.">
+  <meta name="theme-color" content="#0284c7" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sääennuste">
+  <link rel="icon" type="image/svg+xml" id="app-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23bg)'/%3E%3Ccircle cx='78' cy='46' r='22' fill='url(%23sun)'/%3E%3Cpath d='M38 86h52a18 18 0 0 0 2-35.9A25 25 0 0 0 43.5 44 21 21 0 0 0 38 86Z' fill='%23ffffff'/%3E%3Cpath d='M48 96l-4 11M64 96l-4 11M80 96l-4 11' stroke='%237dd3fc' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" id="apple-touch-icon">
+  <link rel="manifest" id="app-manifest">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script>
     (function () {
       try {
@@ -113,7 +123,7 @@
     }
 
     .container {
-      max-width: 1340px;
+      max-width: 1400px;
       margin: 0 auto;
     }
 
@@ -130,7 +140,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      display: block;
     }
 
     .title-block {
@@ -138,14 +164,14 @@
     }
 
     h1 {
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       font-weight: 800;
       letter-spacing: -0.025em;
-      line-height: 1.2;
+      line-height: 1.18;
     }
 
     .subtitle {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 2px;
       white-space: nowrap;
@@ -161,7 +187,7 @@
     }
 
     .updated {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-right: 2px;
     }
@@ -171,8 +197,8 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      padding: 7px 11px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -233,11 +259,23 @@
       color: var(--text);
       border: 1px solid var(--border);
       padding: 7px 9px;
-      min-width: 36px;
+      min-width: 35px;
     }
 
     .btn-icon:hover {
       background-color: var(--surface-3);
+    }
+
+    .btn-install {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+    }
+
+    .btn-install:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
     }
 
     @keyframes spinOnce {
@@ -249,7 +287,7 @@
       animation: spinOnce 0.7s linear infinite;
     }
 
-    /* Warning banner (only shown when FMI has active Uusimaa alerts) */
+    /* Warning banner */
     .warning-banner {
       display: flex;
       align-items: center;
@@ -362,17 +400,18 @@
       opacity: 0.8;
     }
 
-    .mobile-tabs {
-      display: none;
+    /* Location Tabs (Mobile + Desktop) */
+    .location-tabs {
+      display: flex;
       background-color: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 3px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
       gap: 4px;
       position: sticky;
       top: 8px;
-      z-index: 20;
+      z-index: 30;
       box-shadow: var(--shadow);
     }
 
@@ -380,13 +419,29 @@
       flex: 1;
       background: transparent;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 7px 10px;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background-color: var(--surface-2);
+      color: var(--text);
     }
 
     .tab-btn.active {
@@ -405,13 +460,16 @@
     }
 
     @media (max-width: 960px) {
-      .mobile-tabs {
-        display: flex;
-      }
-      .grid[data-mobile-view="katajanokka"] .loc-sammatti {
+      .grid[data-mobile-view="katajanokka"] .loc-sammatti,
+      .grid[data-mobile-view="katajanokka"] .loc-my-location {
         display: none;
       }
-      .grid[data-mobile-view="sammatti"] .loc-katajanokka {
+      .grid[data-mobile-view="sammatti"] .loc-katajanokka,
+      .grid[data-mobile-view="sammatti"] .loc-my-location {
+        display: none;
+      }
+      .grid[data-mobile-view="my-location"] .loc-katajanokka,
+      .grid[data-mobile-view="my-location"] .loc-sammatti {
         display: none;
       }
     }
@@ -423,8 +481,19 @@
       align-items: start;
     }
 
+    .grid.has-three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1180px) {
+      .grid.has-three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 960px) {
-      .grid {
+      .grid,
+      .grid.has-three {
         grid-template-columns: 1fr;
       }
     }
@@ -441,6 +510,20 @@
       box-shadow: var(--shadow);
     }
 
+    @media (min-width: 961px) {
+      #weather-grid .card,
+      #obs-grid .card {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      #obs-grid .card {
+        cursor: pointer;
+      }
+      #weather-grid .card.selected-loc-card,
+      #obs-grid .card.selected-loc-card {
+        border-color: var(--accent);
+      }
+    }
+
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -452,19 +535,36 @@
     }
 
     .card-header h2 {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.015em;
     }
 
     .card-meta {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 2px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+    }
+
+    .gps-refresh-mini {
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gps-refresh-mini:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
 
     .sun-pill {
@@ -741,14 +841,182 @@
       text-align: center;
     }
 
+    /* Observations View Top Row: Embedded Radar + FMI Link Card */
+    .obs-top-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .obs-top-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+    }
+
+    /* Embedded Radar Card */
+    .radar-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .radar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .radar-title-wrap h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .radar-subtitle {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .radar-time-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .radar-map-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      z-index: 1;
+    }
+
+    #radar-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .radar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .radar-btn {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .radar-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .radar-btn.playing {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    :root[data-theme="dark"] .radar-btn.playing {
+      color: #0b1120;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .radar-btn.playing {
+        color: #0b1120;
+      }
+    }
+
+    .radar-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+      min-width: 60px;
+    }
+
+    .radar-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .radar-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .radar-scale-bar {
+      width: 64px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 45%, #facc15 75%, #ef4444 100%);
+      display: inline-block;
+    }
+
+    .radar-footer a {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
+    .radar-pin {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transform: translate(-50%, -50%);
+      display: inline-block;
+    }
+
     /* Observations View FMI Link Card */
     .obs-fmi-card {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
-      padding: 13px 16px;
+      padding: 16px;
       text-decoration: none;
       color: var(--text);
       transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
@@ -763,18 +1031,16 @@
       transform: scale(0.99);
     }
 
-    .obs-fmi-left {
+    .obs-fmi-top {
       display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-      flex: 1 1 auto;
+      align-items: flex-start;
+      gap: 12px;
     }
 
     .obs-fmi-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       background-color: var(--accent-soft);
       color: var(--accent);
       display: flex;
@@ -788,17 +1054,31 @@
     }
 
     .obs-fmi-title {
-      font-size: 0.92rem;
+      font-size: 0.98rem;
       font-weight: 800;
       line-height: 1.25;
       color: var(--text);
     }
 
     .obs-fmi-desc {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      line-height: 1.3;
-      margin-top: 2px;
+      line-height: 1.38;
+      margin-top: 4px;
+    }
+
+    .obs-fmi-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .obs-fmi-domain {
+      font-size: 0.74rem;
+      color: var(--muted);
     }
 
     .obs-fmi-cta {
@@ -806,7 +1086,7 @@
       color: var(--accent);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-size: 0.78rem;
       font-weight: 700;
       white-space: nowrap;
@@ -817,16 +1097,6 @@
     .obs-fmi-card:hover .obs-fmi-cta {
       background-color: var(--accent-soft);
       border-color: var(--accent);
-    }
-
-    @media (min-width: 961px) {
-      #obs-grid .card {
-        cursor: pointer;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-      }
-      #obs-grid .card.selected-obs-card {
-        border-color: var(--accent);
-      }
     }
 
     .obs-metrics-top {
@@ -849,6 +1119,37 @@
       border-radius: 11px;
       padding: 8px 10px;
       font-variant-numeric: tabular-nums;
+    }
+
+    .obs-snow-trigger {
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .obs-snow-trigger:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .obs-snow-trigger:active {
+      transform: scale(0.98);
+    }
+
+    .obs-snow-trigger .obs-metric-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .snow-hist-hint {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.9;
+      flex-shrink: 0;
     }
 
     .obs-metric-label {
@@ -925,6 +1226,212 @@
       color: var(--warm);
     }
 
+    /* Modals (PWA Install & 30-day Snow Depth History) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .install-modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .snow-modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .snow-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .snow-modal-header h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .snow-modal-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .snow-modal-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .snow-modal-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .snow-modal-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    :root[data-theme="dark"] .snow-modal-tab.active {
+      color: #0b1120;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .snow-modal-tab.active {
+        color: #0b1120;
+      }
+    }
+
+    .snow-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .snow-stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .snow-stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .snow-stat-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .snow-stat-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .snow-chart-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 10px 6px;
+    }
+
+    .snow-chart-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      padding: 0 2px;
+      min-height: 1.2rem;
+    }
+
+    .snow-chart-readout strong {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .snow-chart-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: pan-y;
+      cursor: crosshair;
+    }
+
+    .snow-modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .install-modal-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .install-modal-head h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .install-modal-head p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .install-steps {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .install-steps strong {
+      color: var(--text);
+    }
+
     footer {
       margin-top: 24px;
       text-align: center;
@@ -941,11 +1448,27 @@
         margin-bottom: 10px;
         padding-bottom: 10px;
       }
+      .app-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
       h1 {
-        font-size: 1.2rem;
+        font-size: 1.12rem;
+      }
+      .subtitle {
+        font-size: 0.72rem;
       }
       .updated {
         display: none;
+      }
+      .btn {
+        padding: 6px 9px;
+        font-size: 0.76rem;
+      }
+      .btn-icon {
+        padding: 6px 8px;
+        min-width: 32px;
       }
       .badges-bar {
         gap: 6px;
@@ -966,27 +1489,18 @@
       .badge-jump {
         display: none;
       }
+      .tab-btn {
+        padding: 7px 6px;
+        font-size: 0.76rem;
+      }
       .card {
         padding: 13px 10px;
       }
+      .radar-map-wrap {
+        height: 245px;
+      }
       .obs-fmi-card {
-        padding: 11px 12px;
-        gap: 10px;
-        margin-bottom: 12px;
-      }
-      .obs-fmi-icon {
-        width: 34px;
-        height: 34px;
-      }
-      .obs-fmi-title {
-        font-size: 0.86rem;
-      }
-      .obs-fmi-desc {
-        font-size: 0.72rem;
-      }
-      .obs-fmi-cta {
-        padding: 6px 9px;
-        font-size: 0.74rem;
+        padding: 13px 12px;
       }
       .day-row {
         grid-template-columns: 1fr 1.45rem auto 4.5rem 0.7rem;
@@ -1011,6 +1525,12 @@
         gap: 6px;
         font-size: 0.76rem;
       }
+      .snow-modal {
+        padding: 14px 12px;
+      }
+      .snow-stat-value {
+        font-size: 0.92rem;
+      }
     }
   </style>
 </head>
@@ -1018,12 +1538,45 @@
   <div class="container">
     <header>
       <div class="header-top">
-        <div class="title-block">
-          <h1 id="page-title">10 vrk sääennuste</h1>
-          <p class="subtitle" id="page-subtitle">Katajanokka &amp; Sammatti · MET Norway</p>
+        <div class="brand-group">
+          <svg class="app-logo" viewBox="0 0 128 128" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoSkyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="48%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="logoSunGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="logoCloudGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="30" fill="url(#logoSkyGrad)"/>
+            <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+            <!-- Subtle radar rings in sky -->
+            <circle cx="82" cy="44" r="34" fill="none" stroke="#bae6fd" stroke-opacity="0.16" stroke-width="2"/>
+            <circle cx="82" cy="44" r="46" fill="none" stroke="#bae6fd" stroke-opacity="0.1" stroke-width="2"/>
+            <!-- Nordic Sun -->
+            <circle cx="82" cy="44" r="21" fill="url(#logoSunGrad)"/>
+            <path d="M82 14v6M82 68v6M52 44h6M106 44h6M61 23l4 4M99 61l4 4M61 65l4-4M99 27l4-4" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Crisp Cloud -->
+            <path d="M36 86h56a18.5 18.5 0 0 0 2.1-36.9A25.5 25.5 0 0 0 43.2 43.5 21.5 21.5 0 0 0 36 86Z" fill="url(#logoCloudGrad)"/>
+            <!-- Raindrops -->
+            <path d="M48 95l-4.5 12M65 95l-4.5 12M82 95l-4.5 12" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="title-block">
+            <h1 id="page-title">10 vrk sääennuste</h1>
+            <p class="subtitle" id="page-subtitle">Katajanokka &amp; Sammatti · MET Norway</p>
+          </div>
         </div>
         <div class="header-actions">
           <span class="updated" id="updated-time">Haetaan...</span>
+          <button class="btn btn-install" id="install-app-btn" onclick="triggerPwaInstall()" title="Lisää sovellus kotinäytölle">📲 Asenna</button>
           <button class="btn btn-secondary" id="obs-toggle-btn" onclick="toggleObservationsView()">📡 Havainnot</button>
           <button class="btn btn-icon" id="theme-btn" onclick="toggleTheme()" title="Vaihda vaalea / tumma teema" aria-label="Vaihda teema">🌓</button>
           <button class="btn btn-icon" id="refresh-btn" onclick="refreshCurrentView()" title="Päivitä tiedot" aria-label="Päivitä tiedot">
@@ -1034,10 +1587,10 @@
 
       <div id="warnings-container" class="hidden"></div>
 
-      <div class="badges-bar" id="sammatti-badges">
+      <div class="badges-bar" id="location-badges">
         <div class="stat-badge coldest-badge" id="badge-min-temp" role="button" tabindex="0" title="Klikkaa avataksesi kylmimmän päivän tuntiennusteen">
           <div class="badge-left">
-            <span class="badge-label">🌡️ Sammatti alin</span>
+            <span class="badge-label" id="badge-min-label">🌡️ Katajanokka alin</span>
             <span class="badge-sub" id="badge-min-sub">Ladataan...</span>
           </div>
           <div class="badge-right">
@@ -1048,7 +1601,7 @@
 
         <div class="stat-badge precip-badge" id="badge-max-rain" role="button" tabindex="0" title="Klikkaa avataksesi sateisimman päivän tuntiennusteen">
           <div class="badge-left">
-            <span class="badge-label">💧 Sammatti sade</span>
+            <span class="badge-label" id="badge-rain-label">💧 Katajanokka sade</span>
             <span class="badge-sub" id="badge-rain-sub">Ladataan...</span>
           </div>
           <div class="badge-right">
@@ -1059,14 +1612,15 @@
       </div>
     </header>
 
-    <nav class="mobile-tabs" aria-label="Paikkakuntavalinta">
-      <button class="tab-btn active" data-tab="katajanokka" onclick="setMobileTab('katajanokka')">Katajanokka</button>
-      <button class="tab-btn" data-tab="sammatti" onclick="setMobileTab('sammatti')">Sammatti</button>
+    <nav class="location-tabs" aria-label="Paikkakuntavalinta">
+      <button class="tab-btn active" data-tab="katajanokka" onclick="selectLocationTab('katajanokka')"><span>Katajanokka</span></button>
+      <button class="tab-btn" data-tab="sammatti" onclick="selectLocationTab('sammatti')"><span>Sammatti</span></button>
+      <button class="tab-btn" data-tab="my-location" id="tab-my-location" onclick="selectLocationTab('my-location')"><span>📍 Oma sijainti</span></button>
     </nav>
 
     <!-- ENNUSTENÄKYMÄ -->
     <main class="grid" id="weather-grid" data-mobile-view="katajanokka">
-      <section class="card loc-katajanokka" id="card-katajanokka">
+      <section class="card loc-katajanokka selected-loc-card" id="card-katajanokka" onclick="selectLocationTab('katajanokka', false)">
         <div class="card-header">
           <div>
             <h2>Katajanokka, Helsinki</h2>
@@ -1076,7 +1630,7 @@
         <div class="status">Ladataan ennustetta...</div>
       </section>
 
-      <section class="card loc-sammatti" id="card-sammatti">
+      <section class="card loc-sammatti" id="card-sammatti" onclick="selectLocationTab('sammatti', false)">
         <div class="card-header">
           <div>
             <h2>Myllykylä, Sammatti</h2>
@@ -1085,14 +1639,59 @@
         </div>
         <div class="status">Ladataan ennustetta...</div>
       </section>
+
+      <section class="card loc-my-location hidden" id="card-my-location" onclick="selectLocationTab('my-location', false)">
+        <div class="card-header">
+          <div>
+            <h2>Oma sijainti</h2>
+            <p class="card-meta">Paikannetaan...</p>
+          </div>
+        </div>
+        <div class="status">Haetaan sijaintia...</div>
+      </section>
     </main>
 
     <!-- SÄÄHAVAINNOT-NÄKYMÄ -->
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
-      <div id="obs-fmi-card-container"></div>
+      <div class="obs-top-layout">
+        <!-- Upotettu sadetutka -->
+        <article class="card radar-card" id="obs-radar-card">
+          <div class="radar-header">
+            <div class="radar-title-wrap">
+              <h2>🌧️ Sadetutka</h2>
+              <p class="radar-subtitle">Saderintamien liike · viimeiset 2 h</p>
+            </div>
+            <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
+          </div>
+
+          <div class="radar-map-wrap">
+            <div id="radar-map" role="region" aria-label="Interaktiivinen sadetutkakartta"></div>
+          </div>
+
+          <div class="radar-controls">
+            <button class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">▶</button>
+            <button class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
+            <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(parseInt(this.value, 10))" aria-label="Tutkakuvan aikajana">
+            <button class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
+            <button class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">🎯</button>
+          </div>
+
+          <div class="radar-footer">
+            <div class="radar-legend">
+              <span>Heikko</span>
+              <span class="radar-scale-bar" aria-hidden="true"></span>
+              <span>Voimakas</span>
+            </div>
+            <span>Tutkadata: <a href="https://www.rainviewer.com" target="_blank" rel="noopener noreferrer">RainViewer</a></span>
+          </div>
+        </article>
+
+        <!-- Valitun paikkakunnan FMI-linkkikortti -->
+        <div id="obs-fmi-card-container"></div>
+      </div>
 
       <div class="grid" id="obs-grid" data-mobile-view="katajanokka">
-        <section class="card loc-katajanokka selected-obs-card" id="obs-card-katajanokka" onclick="setMobileTab('katajanokka')">
+        <section class="card loc-katajanokka selected-loc-card" id="obs-card-katajanokka" onclick="selectLocationTab('katajanokka', false)">
           <div class="card-header">
             <div>
               <h2>Katajanokka (Helsinki Kaisaniemi)</h2>
@@ -1102,7 +1701,7 @@
           <div class="status">Haetaan säähavaintoja...</div>
         </section>
 
-        <section class="card loc-sammatti" id="obs-card-sammatti" onclick="setMobileTab('sammatti')">
+        <section class="card loc-sammatti" id="obs-card-sammatti" onclick="selectLocationTab('sammatti', false)">
           <div class="card-header">
             <div>
               <h2>Myllykylä (Lohja Porla)</h2>
@@ -1111,16 +1710,85 @@
           </div>
           <div class="status">Haetaan säähavaintoja...</div>
         </section>
+
+        <section class="card loc-my-location hidden" id="obs-card-my-location" onclick="selectLocationTab('my-location', false)">
+          <div class="card-header">
+            <div>
+              <h2>Oma sijainti</h2>
+              <p class="card-meta">Lähin havaintoasema</p>
+            </div>
+          </div>
+          <div class="status">Haetaan säähavaintoja...</div>
+        </section>
       </div>
     </section>
 
     <footer id="page-footer">
-      Sääennuste: MET Norway / Open-Meteo.com · Säähavainnot: Ilmatieteen laitos (avoin data) · Klikkaa päivää nähdäksesi tuntikaavion
+      Sääennuste: MET Norway / Open-Meteo.com · Säähavainnot: Ilmatieteen laitos (avoin data) · Sadetutka: RainViewer
     </footer>
   </div>
 
+  <!-- 30 päivän lumensyvyyshistoria-modaali -->
+  <div class="modal-backdrop hidden" id="snow-history-modal" onclick="if(event.target===this)closeSnowHistoryModal()">
+    <div class="snow-modal" role="dialog" aria-modal="true" aria-labelledby="snow-modal-title">
+      <div class="snow-modal-header">
+        <div>
+          <h3 id="snow-modal-title">❄️ Lumensyvyys – 30 päivää</h3>
+          <p class="snow-modal-sub" id="snow-modal-sub">Ilmatieteen laitoksen havaintohistoria</p>
+        </div>
+        <button class="btn btn-icon" onclick="closeSnowHistoryModal()" aria-label="Sulje">✕</button>
+      </div>
+
+      <div class="snow-modal-tabs" id="snow-modal-tabs"></div>
+
+      <div id="snow-modal-body">
+        <div class="status">Haetaan 30 päivän lumensyvyystietoja...</div>
+      </div>
+
+      <div class="snow-modal-footer">
+        <span id="snow-modal-source">Havaintodata: Ilmatieteen laitos (avoin data)</span>
+        <button class="btn" onclick="closeSnowHistoryModal()">Sulje</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Asennusohje-modaali (iOS / selaimet ilman automaattista promptia) -->
+  <div class="modal-backdrop hidden" id="install-modal" onclick="if(event.target===this)closeInstallModal()">
+    <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <div class="install-modal-head">
+        <svg class="app-logo" viewBox="0 0 128 128" aria-hidden="true">
+          <defs>
+            <linearGradient id="modalSkyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="48%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="modalSunGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+          <rect width="128" height="128" rx="30" fill="url(#modalSkyGrad)"/>
+          <circle cx="82" cy="44" r="21" fill="url(#modalSunGrad)"/>
+          <path d="M36 86h56a18.5 18.5 0 0 0 2.1-36.9A25.5 25.5 0 0 0 43.2 43.5 21.5 21.5 0 0 0 36 86Z" fill="#ffffff"/>
+          <path d="M48 95l-4.5 12M65 95l-4.5 12M82 95l-4.5 12" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h3 id="install-modal-title">Lisää Sääennuste kotinäytölle</h3>
+          <p>Toimii omana sovelluksena ilman selaimen osoitepalkkia</p>
+        </div>
+      </div>
+      <div class="install-steps">
+        <p><strong>iPhone / iPad (Safari):</strong> Napauta alareunan <strong>Jaa</strong>-kuvaketta (neliö ja nuoli ylös) ja valitse <strong>”Lisää Koti-valikkoon”</strong>.</p>
+        <p><strong>Android / Tietokone (Chrome / Edge):</strong> Avaa selaimen valikko (<strong>⋮</strong>) ja valitse <strong>”Asenna sovellus”</strong> tai <strong>”Lisää aloitusnäyttöön”</strong>.</p>
+      </div>
+      <button class="btn" onclick="closeInstallModal()">Selvä</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    const LOCATIONS = [
+    const BASE_LOCATIONS = [
       {
         id: "card-katajanokka",
         obsId: "obs-card-katajanokka",
@@ -1134,7 +1802,7 @@
         fmiBackupName: "Kumpula",
         fmiPageUrl: "https://www.ilmatieteenlaitos.fi/saa/helsinki/katajanokka",
         fmiCardTitle: "Ilmatieteen laitos – Katajanokka",
-        fmiCardDesc: "Paikallissää, säätutka ja varoitukset",
+        fmiCardDesc: "Tarkempi paikallissää, FMI:n viralliset tutkakuvat ja säävaroitukset Helsingin alueelle.",
         lat: 60.167,
         lon: 24.968
       },
@@ -1151,27 +1819,240 @@
         fmiBackupName: "Vihti Maasoja",
         fmiPageUrl: "https://www.ilmatieteenlaitos.fi/saa/lohja/sammatti",
         fmiCardTitle: "Ilmatieteen laitos – Sammatti",
-        fmiCardDesc: "Paikallissää, säätutka ja varoitukset",
+        fmiCardDesc: "Tarkempi paikallissää, FMI:n viralliset tutkakuvat ja säävaroitukset Sammatin ja Lohjan alueelle.",
         lat: 60.334,
         lon: 23.785
       }
     ];
 
+    let myLocationObj = null;
+
     const WEEKDAYS = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
     let weatherStore = {};
+    let snowHistoryCache = {};
+    let activeSnowModalKey = "katajanokka";
     let currentView = "forecast";
     let activeLocationKey = "katajanokka";
+    let deferredInstallPrompt = null;
+
+    // Radar state
+    let radarMap = null;
+    let radarBaseLayer = null;
+    let radarFrameLayers = [];
+    let radarFramesMeta = [];
+    let radarCurrentIdx = 0;
+    let radarTimer = null;
+    let radarMarkersLayer = null;
+
+    function getAllLocations() {
+      return myLocationObj ? [...BASE_LOCATIONS, myLocationObj] : [...BASE_LOCATIONS];
+    }
+
+    function getLocationByKey(key) {
+      return getAllLocations().find(l => l.key === key) || BASE_LOCATIONS[0];
+    }
+
+    function slugifyFinnish(str) {
+      return (str || "")
+        .toLowerCase()
+        .trim()
+        .replace(/ä/g, "a")
+        .replace(/ö/g, "o")
+        .replace(/å/g, "a")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function buildMyLocationObject(lat, lon, displayName, shortName, city) {
+      const citySlug = slugifyFinnish(city || shortName);
+      const fmiUrl = citySlug
+        ? `https://www.ilmatieteenlaitos.fi/saa/${citySlug}`
+        : "https://www.ilmatieteenlaitos.fi/paikallissaa";
+      const bbox = `${(lon - 0.35).toFixed(3)},${(lat - 0.25).toFixed(3)},${(lon + 0.35).toFixed(3)},${(lat + 0.25).toFixed(3)}`;
+
+      return {
+        id: "card-my-location",
+        obsId: "obs-card-my-location",
+        key: "my-location",
+        isMyLocation: true,
+        name: displayName,
+        shortName: shortName,
+        stationTitle: `${shortName} (lähin asema)`,
+        stationSub: `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`,
+        fmiQuery: `bbox=${bbox}`,
+        fmiBackupQuery: null,
+        fmiBackupName: null,
+        fmiPageUrl: fmiUrl,
+        fmiCardTitle: `Ilmatieteen laitos – ${shortName}`,
+        fmiCardDesc: `Paikallissää, virallinen säätutka ja varoitukset alueelle ${displayName}.`,
+        lat: lat,
+        lon: lon
+      };
+    }
+
+    /* ================= PWA & APP ICON SETUP ================= */
+    function generateAppIconsAndManifest() {
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="gSky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="48%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="gSun" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+            <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+          <rect width="128" height="128" fill="url(#gSky)"/>
+          <circle cx="82" cy="44" r="34" fill="none" stroke="#bae6fd" stroke-opacity="0.18" stroke-width="2"/>
+          <circle cx="82" cy="44" r="46" fill="none" stroke="#bae6fd" stroke-opacity="0.12" stroke-width="2"/>
+          <circle cx="82" cy="44" r="21" fill="url(#gSun)"/>
+          <path d="M82 14v6M82 68v6M52 44h6M106 44h6M61 23l4 4M99 61l4 4M61 65l4-4M99 27l4-4" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M36 86h56a18.5 18.5 0 0 0 2.1-36.9A25.5 25.5 0 0 0 43.2 43.5 21.5 21.5 0 0 0 36 86Z" fill="url(#gCloud)"/>
+          <path d="M48 95l-4.5 12M65 95l-4.5 12M82 95l-4.5 12" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      `.trim();
+
+      const img = new Image();
+      const svgBlob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = () => {
+        const makePng = (size) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          return canvas.toDataURL("image/png");
+        };
+
+        const icon180 = makePng(180);
+        const icon192 = makePng(192);
+        const icon512 = makePng(512);
+        URL.revokeObjectURL(url);
+
+        const appleIconEl = document.getElementById("apple-touch-icon");
+        if (appleIconEl) appleIconEl.href = icon180;
+
+        const manifestObj = {
+          name: "10 vrk sääennuste – Katajanokka & Sammatti",
+          short_name: "Sääennuste",
+          description: "10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja sadetutka.",
+          start_url: window.location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#0b1120",
+          theme_color: "#0284c7",
+          orientation: "portrait-primary",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+
+        const manifestEl = document.getElementById("app-manifest");
+        if (manifestEl) {
+          manifestEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+      };
+      img.src = url;
+    }
+
+    function initPwaSupport() {
+      generateAppIconsAndManifest();
+
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      const installBtn = document.getElementById("install-app-btn");
+      if (isStandalone && installBtn) {
+        installBtn.classList.add("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add("hidden");
+        closeInstallModal();
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+        }
+      } else {
+        document.getElementById("install-modal").classList.remove("hidden");
+      }
+    }
+
+    function closeInstallModal() {
+      document.getElementById("install-modal").classList.add("hidden");
+    }
+
+    /* ================= THEME & LOCATION TABS ================= */
+    function syncMetaThemeColor() {
+      const root = document.documentElement;
+      const explicit = root.getAttribute("data-theme");
+      const isDark = explicit
+        ? explicit === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) {
+        meta.setAttribute("content", isDark ? "#0b1120" : "#0284c7");
+      }
+      updateRadarBaseLayerTheme(isDark);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const current = root.getAttribute("data-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const nextTheme = !current
+        ? (prefersDark ? "light" : "dark")
+        : (current === "dark" ? "light" : "dark");
+
+      root.setAttribute("data-theme", nextTheme);
+      try {
+        localStorage.setItem("weather_theme", nextTheme);
+      } catch (e) {}
+      syncMetaThemeColor();
+    }
+
+    function updateGridColumnsLayout() {
+      const hasThree = Boolean(myLocationObj);
+      const wGrid = document.getElementById("weather-grid");
+      const oGrid = document.getElementById("obs-grid");
+      if (wGrid) wGrid.classList.toggle("has-three", hasThree);
+      if (oGrid) oGrid.classList.toggle("has-three", hasThree);
+    }
 
     function renderObsFmiCard(tabKey) {
       const container = document.getElementById("obs-fmi-card-container");
       if (!container) return;
 
-      const loc = LOCATIONS.find(l => l.key === tabKey) || LOCATIONS[0];
+      const loc = getLocationByKey(tabKey);
       container.innerHTML = `
         <a class="card obs-fmi-card" href="${loc.fmiPageUrl}" target="_blank" rel="noopener noreferrer">
-          <div class="obs-fmi-left">
+          <div class="obs-fmi-top">
             <div class="obs-fmi-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/>
                 <circle cx="12" cy="12" r="5"/>
                 <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
@@ -1180,25 +2061,217 @@
             </div>
             <div class="obs-fmi-text">
               <div class="obs-fmi-title">${loc.fmiCardTitle}</div>
-              <div class="obs-fmi-desc">${loc.fmiCardDesc} · ilmatieteenlaitos.fi</div>
+              <div class="obs-fmi-desc">${loc.fmiCardDesc}</div>
             </div>
           </div>
-          <span class="obs-fmi-cta">Sää &amp; tutka ↗</span>
+          <div class="obs-fmi-bottom">
+            <span class="obs-fmi-domain">ilmatieteenlaitos.fi</span>
+            <span class="obs-fmi-cta">Sää &amp; tutka ↗</span>
+          </div>
         </a>
       `;
     }
 
+    function applyLocationSelectionUI(tabKey, persist = true) {
+      activeLocationKey = tabKey;
+      const forecastGrid = document.getElementById("weather-grid");
+      const obsGrid = document.getElementById("obs-grid");
+      forecastGrid.setAttribute("data-mobile-view", tabKey);
+      obsGrid.setAttribute("data-mobile-view", tabKey);
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabKey);
+      });
+
+      ["katajanokka", "sammatti", "my-location"].forEach(key => {
+        const fc = document.getElementById(`card-${key}`);
+        const oc = document.getElementById(`obs-card-${key}`);
+        if (fc) fc.classList.toggle("selected-loc-card", key === tabKey);
+        if (oc) oc.classList.toggle("selected-loc-card", key === tabKey);
+      });
+
+      updateLocationBadges(tabKey);
+      renderObsFmiCard(tabKey);
+
+      if (persist && tabKey !== "my-location") {
+        try {
+          localStorage.setItem("weather_mobile_tab", tabKey);
+        } catch (e) {}
+      } else if (persist && tabKey === "my-location" && myLocationObj) {
+        try {
+          localStorage.setItem("weather_mobile_tab", "my-location");
+        } catch (e) {}
+      }
+    }
+
+    function selectLocationTab(tabKey, triggerGpsIfNeeded = true) {
+      if (tabKey === "my-location") {
+        const myCard = document.getElementById("card-my-location");
+        const myObsCard = document.getElementById("obs-card-my-location");
+        if (myCard) myCard.classList.remove("hidden");
+        if (myObsCard) myObsCard.classList.remove("hidden");
+
+        applyLocationSelectionUI("my-location", true);
+
+        if (!myLocationObj && triggerGpsIfNeeded) {
+          requestMyLocation(true);
+        }
+        return;
+      }
+
+      applyLocationSelectionUI(tabKey, true);
+    }
+
+    async function reverseGeocodeFinnish(lat, lon) {
+      try {
+        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=fi`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Geocode failed");
+        const data = await res.json();
+        const locality = (data.locality || "").trim();
+        const city = (data.city || data.principalSubdivision || "").trim();
+
+        if (locality && city && locality.toLowerCase() !== city.toLowerCase()) {
+          return { displayName: `${locality}, ${city}`, shortName: locality, city };
+        }
+        if (city || locality) {
+          const single = city || locality;
+          return { displayName: single, shortName: single, city: single };
+        }
+      } catch (e) {}
+
+      const fallback = `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`;
+      return { displayName: `Oma sijainti (${fallback})`, shortName: "Oma sijainti", city: "" };
+    }
+
+    function requestMyLocation(forceFresh = true) {
+      const myCard = document.getElementById("card-my-location");
+      const myObsCard = document.getElementById("obs-card-my-location");
+      const tabBtn = document.getElementById("tab-my-location");
+
+      if (!("geolocation" in navigator)) {
+        if (myCard) {
+          myCard.innerHTML = `
+            <div class="card-header"><div><h2>Oma sijainti</h2></div></div>
+            <div class="status error">Selain ei tue GPS-paikannusta.</div>
+          `;
+        }
+        return;
+      }
+
+      if (tabBtn) tabBtn.innerHTML = `<span>📍 Haetaan...</span>`;
+      if (myCard && !myLocationObj) {
+        myCard.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Oma sijainti</h2>
+              <p class="card-meta">Salli sijainti selaimessa...</p>
+            </div>
+          </div>
+          <div class="status">Haetaan GPS-koordinaatteja...</div>
+        `;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const place = await reverseGeocodeFinnish(lat, lon);
+
+          myLocationObj = buildMyLocationObject(lat, lon, place.displayName, place.shortName, place.city);
+          delete snowHistoryCache["my-location"];
+          try {
+            localStorage.setItem("weather_my_location", JSON.stringify({
+              lat,
+              lon,
+              displayName: place.displayName,
+              shortName: place.shortName,
+              city: place.city
+            }));
+          } catch (e) {}
+
+          if (tabBtn) tabBtn.innerHTML = `<span>📍 ${place.shortName}</span>`;
+          updateGridColumnsLayout();
+          applyLocationSelectionUI("my-location", true);
+
+          await fetchLocationWeather(myLocationObj);
+          renderAllCards();
+          updateLocationBadges("my-location");
+
+          if (currentView === "observations") {
+            await fetchLocationObservations(myLocationObj);
+          }
+          updateRadarMarkers();
+        },
+        (err) => {
+          const msg = err.code === 1
+            ? "Sijainnin käyttö estettiin selaimen asetuksissa."
+            : "Sijainnin määritys epäonnistui. Tarkista GPS-asetukset.";
+          if (tabBtn) {
+            tabBtn.innerHTML = `<span>📍 ${myLocationObj ? myLocationObj.shortName : "Oma sijainti"}</span>`;
+          }
+          if (myCard && !myLocationObj) {
+            myCard.innerHTML = `
+              <div class="card-header">
+                <div>
+                  <h2>Oma sijainti</h2>
+                  <p class="card-meta">GPS-paikannus</p>
+                </div>
+              </div>
+              <div class="status error">${msg}</div>
+            `;
+          }
+          if (myObsCard && !myLocationObj) {
+            myObsCard.innerHTML = `
+              <div class="card-header"><div><h2>Oma sijainti</h2></div></div>
+              <div class="status error">${msg}</div>
+            `;
+          }
+        },
+        {
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: forceFresh ? 0 : 600000
+        }
+      );
+    }
+
     function initSavedPreferences() {
+      try {
+        const savedMyLoc = localStorage.getItem("weather_my_location");
+        if (savedMyLoc) {
+          const parsed = JSON.parse(savedMyLoc);
+          if (parsed && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
+            myLocationObj = buildMyLocationObject(
+              parsed.lat,
+              parsed.lon,
+              parsed.displayName || "Oma sijainti",
+              parsed.shortName || "Oma sijainti",
+              parsed.city || ""
+            );
+            const tabBtn = document.getElementById("tab-my-location");
+            if (tabBtn) tabBtn.innerHTML = `<span>📍 ${myLocationObj.shortName}</span>`;
+            const myCard = document.getElementById("card-my-location");
+            const myObsCard = document.getElementById("obs-card-my-location");
+            if (myCard) myCard.classList.remove("hidden");
+            if (myObsCard) myObsCard.classList.remove("hidden");
+            updateGridColumnsLayout();
+          }
+        }
+      } catch (e) {}
+
       let initialTab = "katajanokka";
       try {
         const savedTab = localStorage.getItem("weather_mobile_tab");
-        if (savedTab === "katajanokka" || savedTab === "sammatti") {
+        if (savedTab === "katajanokka" || savedTab === "sammatti" || (savedTab === "my-location" && myLocationObj)) {
           initialTab = savedTab;
         }
       } catch (e) {}
-      setMobileTab(initialTab, false);
+
+      applyLocationSelectionUI(initialTab, false);
     }
 
+    /* ================= WEATHER ICONS & FORMATTING ================= */
     function getPrecipIntensity(code, precipMm = null, snowCm = null, isDaily = false) {
       let level = 1;
       if ([55, 57, 65, 67, 75, 82, 86, 99].includes(code)) {
@@ -1224,22 +2297,14 @@
         const d = r * 0.72;
         return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d}l${d * 2} ${d * 2}M${cx + d} ${cy - d}l${-d * 2} ${d * 2}" stroke="#38bdf8" stroke-width="1.65"/>`;
       };
-      if (level === 1) {
-        return flake(12, 18.6, 1.9);
-      }
-      if (level === 2) {
-        return flake(9.2, 18.6, 1.85) + flake(14.8, 18.6, 1.85);
-      }
+      if (level === 1) return flake(12, 18.6, 1.9);
+      if (level === 2) return flake(9.2, 18.6, 1.85) + flake(14.8, 18.6, 1.85);
       return flake(7.2, 18.2, 1.75) + flake(12, 19.6, 1.85) + flake(16.8, 18.2, 1.75);
     }
 
     function renderRaindropsSvg(level) {
-      if (level === 1) {
-        return `<path d="M12.2 16.5l-0.9 3.2" stroke="#0284c7" stroke-width="2"/>`;
-      }
-      if (level === 2) {
-        return `<path d="M9.8 16.2l-0.9 3.4M14.6 16.2l-0.9 3.4" stroke="#0284c7" stroke-width="2"/>`;
-      }
+      if (level === 1) return `<path d="M12.2 16.5l-0.9 3.2" stroke="#0284c7" stroke-width="2"/>`;
+      if (level === 2) return `<path d="M9.8 16.2l-0.9 3.4M14.6 16.2l-0.9 3.4" stroke="#0284c7" stroke-width="2"/>`;
       return `<path d="M7.8 15.8l-1.1 4.2M12.1 15.8l-1.1 4.2M16.4 15.8l-1.1 4.2" stroke="#0284c7" stroke-width="2.3"/>`;
     }
 
@@ -1428,49 +2493,11 @@
       return grouped;
     }
 
-    function toggleTheme() {
-      const root = document.documentElement;
-      const current = root.getAttribute("data-theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const nextTheme = !current
-        ? (prefersDark ? "light" : "dark")
-        : (current === "dark" ? "light" : "dark");
-
-      root.setAttribute("data-theme", nextTheme);
-      try {
-        localStorage.setItem("weather_theme", nextTheme);
-      } catch (e) {}
-    }
-
-    function setMobileTab(tabKey, persist = true) {
-      activeLocationKey = tabKey;
-      const forecastGrid = document.getElementById("weather-grid");
-      const obsGrid = document.getElementById("obs-grid");
-      forecastGrid.setAttribute("data-mobile-view", tabKey);
-      obsGrid.setAttribute("data-mobile-view", tabKey);
-
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabKey);
-      });
-
-      const obsKatajanokka = document.getElementById("obs-card-katajanokka");
-      const obsSammatti = document.getElementById("obs-card-sammatti");
-      if (obsKatajanokka) obsKatajanokka.classList.toggle("selected-obs-card", tabKey === "katajanokka");
-      if (obsSammatti) obsSammatti.classList.toggle("selected-obs-card", tabKey === "sammatti");
-
-      renderObsFmiCard(tabKey);
-
-      if (persist) {
-        try {
-          localStorage.setItem("weather_mobile_tab", tabKey);
-        } catch (e) {}
-      }
-    }
-
+    /* ================= VIEWS & NAVIGATION ================= */
     function toggleObservationsView() {
       const forecastGrid = document.getElementById("weather-grid");
       const obsSection = document.getElementById("observations-section");
-      const badgesBar = document.getElementById("sammatti-badges");
+      const badgesBar = document.getElementById("location-badges");
       const titleEl = document.getElementById("page-title");
       const subtitleEl = document.getElementById("page-subtitle");
       const toggleBtn = document.getElementById("obs-toggle-btn");
@@ -1480,25 +2507,37 @@
         forecastGrid.classList.add("hidden");
         badgesBar.classList.add("hidden");
         obsSection.classList.remove("hidden");
-        titleEl.textContent = "Säähavainnot";
-        if (subtitleEl) subtitleEl.textContent = "Katajanokka & Sammatti · Ilmatieteen laitos";
+        titleEl.textContent = "Säähavainnot & tutka";
+        if (subtitleEl) {
+          subtitleEl.textContent = myLocationObj
+            ? `Katajanokka, Sammatti & ${myLocationObj.shortName} · FMI`
+            : "Katajanokka & Sammatti · Ilmatieteen laitos";
+        }
         toggleBtn.innerHTML = "📅 Ennuste";
         renderObsFmiCard(activeLocationKey);
+        initRadarMapIfNeeded();
         loadAllObservations();
       } else {
         currentView = "forecast";
+        stopRadarAnimation();
         obsSection.classList.add("hidden");
         forecastGrid.classList.remove("hidden");
         badgesBar.classList.remove("hidden");
         titleEl.textContent = "10 vrk sääennuste";
-        if (subtitleEl) subtitleEl.textContent = "Katajanokka & Sammatti · MET Norway";
+        if (subtitleEl) {
+          subtitleEl.textContent = myLocationObj
+            ? `Katajanokka, Sammatti & ${myLocationObj.shortName} · MET Norway`
+            : "Katajanokka & Sammatti · MET Norway";
+        }
         toggleBtn.innerHTML = "📡 Havainnot";
       }
     }
 
     function refreshCurrentView() {
       if (currentView === "observations") {
+        snowHistoryCache = {};
         loadAllObservations();
+        loadRadarFrames();
       } else {
         loadAllWeather();
       }
@@ -1510,13 +2549,14 @@
       rowEl.setAttribute("aria-expanded", isOpen);
     }
 
-    function jumpToSammattiDay(dayIndex) {
+    function jumpToLocationDay(locationKey, dayIndex) {
+      const loc = getLocationByKey(locationKey);
       const grid = document.getElementById("weather-grid");
-      if (grid.getAttribute("data-mobile-view") === "katajanokka") {
-        setMobileTab("sammatti");
+      if (grid.getAttribute("data-mobile-view") !== loc.key) {
+        selectLocationTab(loc.key, false);
       }
 
-      const targetWrapper = document.querySelector(`#card-sammatti .day-wrapper[data-day-index="${dayIndex}"]`);
+      const targetWrapper = document.querySelector(`#${loc.id} .day-wrapper[data-day-index="${dayIndex}"]`);
       if (!targetWrapper) return;
 
       const row = targetWrapper.querySelector(".day-row");
@@ -1531,19 +2571,43 @@
       targetWrapper.classList.add("highlight-flash");
     }
 
-    function bindBadgeClick(el, dayIndex) {
-      el.onclick = () => jumpToSammattiDay(dayIndex);
+    function bindBadgeClick(el, locationKey, dayIndex) {
+      el.onclick = () => jumpToLocationDay(locationKey, dayIndex);
       el.onkeydown = (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          jumpToSammattiDay(dayIndex);
+          jumpToLocationDay(locationKey, dayIndex);
         }
       };
     }
 
-    function updateSammattiBadges(data) {
-      const daily = data.daily;
-      if (!daily || !daily.time) return;
+    function updateLocationBadges(locationKey) {
+      const loc = getLocationByKey(locationKey);
+      const minLabelEl = document.getElementById("badge-min-label");
+      const rainLabelEl = document.getElementById("badge-rain-label");
+      const minValEl = document.getElementById("badge-min-val");
+      const minSubEl = document.getElementById("badge-min-sub");
+      const rainValEl = document.getElementById("badge-rain-val");
+      const rainSubEl = document.getElementById("badge-rain-sub");
+
+      if (minLabelEl) minLabelEl.textContent = `🌡️ ${loc.shortName} alin`;
+      if (rainLabelEl) rainLabelEl.textContent = `💧 ${loc.shortName} sade`;
+
+      const payload = weatherStore[loc.id];
+      const daily = payload && payload.daily;
+      if (!daily || !daily.time) {
+        if (minValEl) {
+          minValEl.textContent = "--°";
+          minValEl.className = "stat-val";
+        }
+        if (minSubEl) minSubEl.textContent = "Ladataan...";
+        if (rainValEl) {
+          rainValEl.textContent = "-- mm";
+          rainValEl.className = "stat-val";
+        }
+        if (rainSubEl) rainSubEl.textContent = "Ladataan...";
+        return;
+      }
 
       let minTemp = daily.temperature_2m_min[0];
       let minIdx = 0;
@@ -1555,11 +2619,10 @@
       }
       const minDate = formatDateFi(daily.time[minIdx], minIdx);
       const minSub = minIdx <= 1 ? minDate.label : `${minDate.label} ${minDate.sub}`;
-      const minValEl = document.getElementById("badge-min-val");
       minValEl.textContent = formatTemp(minTemp);
       minValEl.className = `stat-val ${minTemp > 0 ? "above-zero" : "below-zero"}`;
-      document.getElementById("badge-min-sub").textContent = minSub;
-      bindBadgeClick(document.getElementById("badge-min-temp"), minIdx);
+      minSubEl.textContent = minSub;
+      bindBadgeClick(document.getElementById("badge-min-temp"), loc.key, minIdx);
 
       let maxPrecip = daily.precipitation_sum[0] || 0;
       let rainIdx = 0;
@@ -1572,13 +2635,13 @@
       }
       const rainDate = formatDateFi(daily.time[rainIdx], rainIdx);
       const rainSub = rainIdx <= 1 ? rainDate.label : `${rainDate.label} ${rainDate.sub}`;
-      const rainValEl = document.getElementById("badge-rain-val");
       rainValEl.textContent = `${maxPrecip.toFixed(1).replace(".", ",")} mm`;
       rainValEl.className = `stat-val ${maxPrecip > 0 ? "accent-val" : ""}`;
-      document.getElementById("badge-rain-sub").textContent = maxPrecip > 0 ? rainSub : "Poutajakso";
-      bindBadgeClick(document.getElementById("badge-max-rain"), rainIdx);
+      rainSubEl.textContent = maxPrecip > 0 ? rainSub : "Poutajakso";
+      bindBadgeClick(document.getElementById("badge-max-rain"), loc.key, rainIdx);
     }
 
+    /* ================= CHARTS & FORECAST RENDERING ================= */
     function renderSvgTempPrecipChart(pointsData, captionTitle) {
       if (!pointsData || pointsData.length < 2) return "";
 
@@ -1695,11 +2758,12 @@
     }
 
     function renderAllCards() {
-      LOCATIONS.forEach(loc => {
+      getAllLocations().forEach(loc => {
         const payload = weatherStore[loc.id];
         if (!payload) return;
 
         const card = document.getElementById(loc.id);
+        if (!card) return;
         const { daily, hourlyByDate, current } = payload;
         let daysHtml = "";
 
@@ -1779,11 +2843,15 @@
           ? `<span class="sun-pill" title="Päivän pituus tänään ${todaySun.duration}">☀️ ${todaySun.rise}–${todaySun.set} (${todaySun.duration})</span>`
           : `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`;
 
+        const gpsBtnHtml = loc.isMyLocation
+          ? `<button class="gps-refresh-mini" onclick="event.stopPropagation(); requestMyLocation(true);" title="Päivitä GPS-sijainti">↻ GPS</button>`
+          : "";
+
         card.innerHTML = `
           <div class="card-header">
             <div>
               <h2>${loc.name}</h2>
-              <div class="card-meta">${sunHeaderHtml}</div>
+              <div class="card-meta">${sunHeaderHtml}${gpsBtnHtml}</div>
             </div>
             ${nowBadgeHtml}
           </div>
@@ -1816,19 +2884,21 @@
           hourlyByDate: groupHourlyByDate(data.hourly)
         };
 
-        if (loc.id === "card-sammatti") {
-          updateSammattiBadges(data);
+        if (loc.key === activeLocationKey) {
+          updateLocationBadges(activeLocationKey);
         }
       } catch (err) {
-        card.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>${loc.name}</h2>
-              <p class="card-meta">${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</p>
+        if (card) {
+          card.innerHTML = `
+            <div class="card-header">
+              <div>
+                <h2>${loc.name}</h2>
+                <p class="card-meta">${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</p>
+              </div>
             </div>
-          </div>
-          <div class="status error">Säätietojen haku epäonnistui (${err.message}). Yritä päivittää hetken kuluttua.</div>
-        `;
+            <div class="status error">Säätietojen haku epäonnistui (${err.message}). Yritä päivittää hetken kuluttua.</div>
+          `;
+        }
       }
     }
 
@@ -1847,6 +2917,7 @@
         const xmlText = await res.text();
         const xml = new DOMParser().parseFromString(xmlText, "application/xml");
         const items = Array.from(xml.querySelectorAll("item"));
+        const myCity = (myLocationObj?.shortName || "").toLowerCase();
         const relevant = items.filter(item => {
           const text = (item.textContent || "").toLowerCase();
           return (
@@ -1854,7 +2925,8 @@
             text.includes("helsinki") ||
             text.includes("lohja") ||
             text.includes("sammatti") ||
-            text.includes("suomenlahti")
+            text.includes("suomenlahti") ||
+            (myCity && text.includes(myCity))
           );
         });
 
@@ -1885,13 +2957,21 @@
       btn.classList.add("spinning");
       weatherStore = {};
 
+      const subtitleEl = document.getElementById("page-subtitle");
+      if (subtitleEl && currentView === "forecast") {
+        subtitleEl.textContent = myLocationObj
+          ? `Katajanokka, Sammatti & ${myLocationObj.shortName} · MET Norway`
+          : "Katajanokka & Sammatti · MET Norway";
+      }
+
       await Promise.all([
-        ...LOCATIONS.map(fetchLocationWeather),
+        ...getAllLocations().map(fetchLocationWeather),
         loadWeatherWarnings()
       ]);
 
       if (Object.keys(weatherStore).length > 0) {
         renderAllCards();
+        updateLocationBadges(activeLocationKey);
       }
 
       const now = new Date();
@@ -1901,25 +2981,253 @@
       btn.classList.remove("spinning");
     }
 
-    function parseFmiObservations(xmlText) {
+    /* ================= EMBEDDED WEATHER RADAR (RAINVIEWER + LEAFLET) ================= */
+    function isDarkModeActive() {
+      const explicit = document.documentElement.getAttribute("data-theme");
+      return explicit
+        ? explicit === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    function updateRadarBaseLayerTheme(isDark) {
+      if (!radarMap || typeof L === "undefined") return;
+      const tileUrl = isDark
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+
+      if (radarBaseLayer) {
+        radarMap.removeLayer(radarBaseLayer);
+      }
+      radarBaseLayer = L.tileLayer(tileUrl, {
+        subdomains: "abcd",
+        maxZoom: 12,
+        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      }).addTo(radarMap);
+    }
+
+    function updateRadarMarkers() {
+      if (!radarMap || typeof L === "undefined") return;
+      if (radarMarkersLayer) {
+        radarMap.removeLayer(radarMarkersLayer);
+      }
+      radarMarkersLayer = L.layerGroup().addTo(radarMap);
+
+      getAllLocations().forEach(loc => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<span class="radar-pin">${loc.shortName}</span>`,
+          iconSize: [0, 0]
+        });
+        L.marker([loc.lat, loc.lon], { icon }).addTo(radarMarkersLayer);
+      });
+    }
+
+    function recenterRadarMap() {
+      if (!radarMap || typeof L === "undefined") return;
+      const locs = getAllLocations();
+      const bounds = L.latLngBounds(locs.map(l => [l.lat, l.lon]));
+      radarMap.fitBounds(bounds.pad(0.45), { maxZoom: 9 });
+    }
+
+    function initRadarMapIfNeeded() {
+      const mapEl = document.getElementById("radar-map");
+      if (!mapEl) return;
+
+      if (typeof L === "undefined") {
+        mapEl.innerHTML = `<div class="status">Karttakirjastoa ei voitu ladata. Avaa tutka Ilmatieteen laitoksen kortista.</div>`;
+        return;
+      }
+
+      if (!radarMap) {
+        radarMap = L.map("radar-map", {
+          zoomControl: true,
+          attributionControl: false
+        }).setView([60.25, 24.38], 8);
+
+        updateRadarBaseLayerTheme(isDarkModeActive());
+        updateRadarMarkers();
+        recenterRadarMap();
+        loadRadarFrames();
+      } else {
+        setTimeout(() => {
+          radarMap.invalidateSize();
+          updateRadarMarkers();
+        }, 60);
+        if (radarFramesMeta.length === 0) {
+          loadRadarFrames();
+        }
+      }
+    }
+
+    function clearRadarFrameLayers() {
+      if (!radarMap) return;
+      radarFrameLayers.forEach(layer => {
+        if (radarMap.hasLayer(layer)) radarMap.removeLayer(layer);
+      });
+      radarFrameLayers = [];
+    }
+
+    function setRadarFrame(idx) {
+      if (!radarMap || radarFramesMeta.length === 0) return;
+      const safeIdx = Math.max(0, Math.min(idx, radarFramesMeta.length - 1));
+      radarCurrentIdx = safeIdx;
+
+      radarFrameLayers.forEach((layer, i) => {
+        layer.setOpacity(i === safeIdx ? 0.72 : 0);
+      });
+
+      const slider = document.getElementById("radar-slider");
+      if (slider) slider.value = String(safeIdx);
+
+      const frame = radarFramesMeta[safeIdx];
+      const timeLabel = document.getElementById("radar-time-label");
+      if (timeLabel && frame) {
+        const dt = new Date(frame.time * 1000);
+        const hhmm = dt
+          .toLocaleTimeString("fi-FI", { timeZone: "Europe/Helsinki", hour: "2-digit", minute: "2-digit" })
+          .replace(".", ":");
+        const isLatest = safeIdx === radarFramesMeta.length - 1;
+        timeLabel.textContent = isLatest ? `Klo ${hhmm} · Tuorein` : `Klo ${hhmm}`;
+      }
+    }
+
+    function stepRadarFrame(delta) {
+      if (radarFramesMeta.length === 0) return;
+      stopRadarAnimation();
+      const next = (radarCurrentIdx + delta + radarFramesMeta.length) % radarFramesMeta.length;
+      setRadarFrame(next);
+    }
+
+    function stopRadarAnimation() {
+      if (radarTimer) {
+        clearInterval(radarTimer);
+        radarTimer = null;
+      }
+      const playBtn = document.getElementById("radar-play-btn");
+      if (playBtn) {
+        playBtn.textContent = "▶";
+        playBtn.classList.remove("playing");
+      }
+    }
+
+    function toggleRadarPlayback() {
+      if (radarFramesMeta.length < 2) return;
+      if (radarTimer) {
+        stopRadarAnimation();
+        return;
+      }
+
+      const playBtn = document.getElementById("radar-play-btn");
+      if (playBtn) {
+        playBtn.textContent = "⏸";
+        playBtn.classList.add("playing");
+      }
+
+      radarTimer = setInterval(() => {
+        const next = (radarCurrentIdx + 1) % radarFramesMeta.length;
+        setRadarFrame(next);
+      }, 650);
+    }
+
+    async function loadRadarFrames() {
+      if (!radarMap || typeof L === "undefined") return;
+      const timeLabel = document.getElementById("radar-time-label");
+      if (timeLabel) timeLabel.textContent = "Haetaan tutkaa...";
+
+      try {
+        const res = await fetch("https://api.rainviewer.com/public/weather-maps.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+
+        const host = json.host || "https://tilecache.rainviewer.com";
+        const past = (json.radar && Array.isArray(json.radar.past)) ? json.radar.past : [];
+        if (past.length === 0) throw new Error("Ei tutkakuvia");
+
+        stopRadarAnimation();
+        clearRadarFrameLayers();
+        radarFramesMeta = past;
+
+        radarFrameLayers = past.map((frame, i) => {
+          const url = `${host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`;
+          return L.tileLayer(url, {
+            maxNativeZoom: 7,
+            maxZoom: 12,
+            opacity: i === past.length - 1 ? 0.72 : 0,
+            zIndex: 10 + i
+          }).addTo(radarMap);
+        });
+
+        const slider = document.getElementById("radar-slider");
+        if (slider) {
+          slider.min = "0";
+          slider.max = String(past.length - 1);
+          slider.value = String(past.length - 1);
+        }
+
+        setRadarFrame(past.length - 1);
+      } catch (e) {
+        if (timeLabel) timeLabel.textContent = "Tutka tilapäisesti poissa";
+      }
+    }
+
+    /* ================= FMI OBSERVATIONS ================= */
+    function parseFmiObservations(xmlText, targetLat = null, targetLon = null) {
       const xml = new DOMParser().parseFromString(xmlText, "application/xml");
       const members = xml.getElementsByTagNameNS("*", "BsWfsElement");
-      const byTime = {};
+      const stations = {};
 
       for (let i = 0; i < members.length; i++) {
         const el = members[i];
+        const posStr = el.getElementsByTagNameNS("*", "pos")[0]?.textContent?.trim() || "default";
         const time = el.getElementsByTagNameNS("*", "Time")[0]?.textContent?.trim();
         const param = el.getElementsByTagNameNS("*", "ParameterName")[0]?.textContent?.trim();
         const rawVal = el.getElementsByTagNameNS("*", "ParameterValue")[0]?.textContent?.trim();
 
         if (!time || !param) continue;
-        if (!byTime[time]) byTime[time] = { time };
+        if (!stations[posStr]) {
+          const parts = posStr.split(/\s+/).map(parseFloat);
+          stations[posStr] = {
+            lat: parts.length >= 2 && !Number.isNaN(parts[0]) ? parts[0] : null,
+            lon: parts.length >= 2 && !Number.isNaN(parts[1]) ? parts[1] : null,
+            byTime: {}
+          };
+        }
+
+        if (!stations[posStr].byTime[time]) {
+          stations[posStr].byTime[time] = { time };
+        }
 
         const num = rawVal && rawVal !== "NaN" ? parseFloat(rawVal) : null;
-        byTime[time][param] = Number.isNaN(num) ? null : num;
+        stations[posStr].byTime[time][param] = Number.isNaN(num) ? null : num;
       }
 
-      return Object.values(byTime).sort((a, b) => new Date(b.time) - new Date(a.time));
+      const stationList = Object.values(stations);
+      if (stationList.length === 0) return [];
+
+      if (targetLat !== null && targetLon !== null && stationList.length > 1) {
+        stationList.sort((a, b) => {
+          const da = a.lat !== null ? Math.hypot(a.lat - targetLat, (a.lon - targetLon) * 0.5) : 999;
+          const db = b.lat !== null ? Math.hypot(b.lat - targetLat, (b.lon - targetLon) * 0.5) : 999;
+          return da - db;
+        });
+
+        const primaryRows = Object.values(stationList[0].byTime).sort((a, b) => new Date(b.time) - new Date(a.time));
+        for (let sIdx = 1; sIdx < stationList.length; sIdx++) {
+          const backupMap = stationList[sIdx].byTime;
+          primaryRows.forEach(r => {
+            const b = backupMap[r.time];
+            if (!b) return;
+            ["t2m", "ws_10min", "wg_10min", "wd_10min", "rh", "r_1h", "snow_aws"].forEach(k => {
+              if ((r[k] === null || r[k] === undefined) && b[k] !== null && b[k] !== undefined) {
+                r[k] = b[k];
+              }
+            });
+          });
+        }
+        return primaryRows;
+      }
+
+      return Object.values(stationList[0].byTime).sort((a, b) => new Date(b.time) - new Date(a.time));
     }
 
     function formatHelsinkiHour(isoTime) {
@@ -1928,26 +3236,32 @@
         .replace(".", ":");
     }
 
-    async function fetchFmiStationRows(queryParam, startIso) {
+    async function fetchFmiStationRows(queryParam, startIso, targetLat = null, targetLon = null) {
       const url = `https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple&${queryParam}&timestep=60&starttime=${startIso}&parameters=t2m,ws_10min,wg_10min,wd_10min,rh,r_1h,snow_aws`;
       const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       const xmlText = await response.text();
-      return parseFmiObservations(xmlText);
+      return parseFmiObservations(xmlText, targetLat, targetLon);
     }
 
     async function fetchLocationObservations(loc) {
       const card = document.getElementById(loc.obsId);
+      if (!card) return;
       const start = new Date(Date.now() - 12 * 3600 * 1000);
       start.setUTCMinutes(0, 0, 0);
       const startIso = start.toISOString().replace(/\.\d{3}Z$/, "Z");
 
       try {
-        const rows = await fetchFmiStationRows(loc.fmiQuery, startIso);
+        const rows = await fetchFmiStationRows(
+          loc.fmiQuery,
+          startIso,
+          loc.isMyLocation ? loc.lat : null,
+          loc.isMyLocation ? loc.lon : null
+        );
         if (rows.length === 0) {
-          throw new Error("Ei havaintoja saatavilla");
+          throw new Error("Ei havaintoja lähialueelta");
         }
 
         const needsRainBackup = rows.every(r => r.r_1h === null || r.r_1h === undefined);
@@ -2042,8 +3356,13 @@
               <span class="obs-metric-label">💧 Sade (1 h)</span>
               <span class="obs-metric-val">${rainText}</span>
             </div>
-            <div class="obs-metric-box">
-              <span class="obs-metric-label">❄️ Lumi</span>
+            <div class="obs-metric-box obs-snow-trigger"
+                 role="button"
+                 tabindex="0"
+                 onclick="event.stopPropagation(); openSnowHistoryModal('${loc.key}')"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openSnowHistoryModal('${loc.key}');}"
+                 title="Klikkaa avataksesi 30 päivän lumensyvyyshistorian">
+              <span class="obs-metric-label"><span>❄️ Lumi</span><span class="snow-hist-hint">30 vrk ↗</span></span>
               <span class="obs-metric-val">${snowText}</span>
             </div>
             <div class="obs-metric-box">
@@ -2084,7 +3403,7 @@
       btn.disabled = true;
       btn.classList.add("spinning");
 
-      await Promise.all(LOCATIONS.map(fetchLocationObservations));
+      await Promise.all(getAllLocations().map(fetchLocationObservations));
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
@@ -2093,6 +3412,340 @@
       btn.classList.remove("spinning");
     }
 
+    /* ================= 30-DAY SNOW DEPTH HISTORY MODAL ================= */
+    async function fetchFmiSnowChunk(queryParam, startIso, endIso, targetLat = null, targetLon = null) {
+      const url = `https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple&${queryParam}&timestep=360&starttime=${startIso}&endtime=${endIso}&parameters=snow_aws`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const xmlText = await res.text();
+      return parseFmiObservations(xmlText, targetLat, targetLon);
+    }
+
+    async function fetch30DaySnowSeriesForQuery(queryParam, targetLat = null, targetLon = null) {
+      const now = new Date();
+      now.setUTCMinutes(0, 0, 0);
+      const chunks = [];
+      // 5 x 6 days = 30 days (stays safely under FMI WFS 168h single-query limit)
+      for (let c = 0; c < 5; c++) {
+        const end = new Date(now.getTime() - c * 6 * 86400000);
+        const start = new Date(now.getTime() - (c + 1) * 6 * 86400000);
+        chunks.push({
+          startIso: start.toISOString().replace(/\.\d{3}Z$/, "Z"),
+          endIso: end.toISOString().replace(/\.\d{3}Z$/, "Z")
+        });
+      }
+
+      const results = await Promise.all(
+        chunks.map(ch => fetchFmiSnowChunk(queryParam, ch.startIso, ch.endIso, targetLat, targetLon))
+      );
+
+      const allRows = results.flat();
+      const byDate = {};
+
+      allRows.forEach(r => {
+        if (typeof r.snow_aws !== "number" || Number.isNaN(r.snow_aws)) return;
+        const val = Math.max(0, Math.round(r.snow_aws));
+        const dateKey = new Date(r.time).toLocaleDateString("en-CA", { timeZone: "Europe/Helsinki" });
+        if (byDate[dateKey] === undefined || val > byDate[dateKey]) {
+          byDate[dateKey] = val;
+        }
+      });
+
+      const days = [];
+      for (let d = 29; d >= 0; d--) {
+        const dt = new Date(Date.now() - d * 86400000);
+        const dateKey = dt.toLocaleDateString("en-CA", { timeZone: "Europe/Helsinki" });
+        const fiDateShort = dt.toLocaleDateString("fi-FI", {
+          timeZone: "Europe/Helsinki",
+          day: "numeric",
+          month: "numeric"
+        });
+        const weekday = WEEKDAYS[new Date(dateKey + "T12:00:00").getDay()];
+        days.push({
+          dateKey,
+          shortLabel: fiDateShort,
+          fullLabel: `${weekday} ${fiDateShort}`,
+          snow: byDate[dateKey] !== undefined ? byDate[dateKey] : null
+        });
+      }
+
+      return days;
+    }
+
+    async function get30DaySnowHistory(loc) {
+      if (snowHistoryCache[loc.key]) {
+        return snowHistoryCache[loc.key];
+      }
+
+      let days = await fetch30DaySnowSeriesForQuery(
+        loc.fmiQuery,
+        loc.isMyLocation ? loc.lat : null,
+        loc.isMyLocation ? loc.lon : null
+      );
+      let stationUsed = loc.stationTitle;
+
+      const hasAnyData = days.some(d => d.snow !== null);
+      if (!hasAnyData && loc.fmiBackupQuery) {
+        days = await fetch30DaySnowSeriesForQuery(loc.fmiBackupQuery);
+        stationUsed = `${loc.shortName} (${loc.fmiBackupName})`;
+      }
+
+      // Fill isolated single-day sensor gaps with previous valid observation for smooth continuity
+      let lastKnown = null;
+      days.forEach(d => {
+        if (d.snow !== null) {
+          lastKnown = d.snow;
+          d.estimated = false;
+        } else if (lastKnown !== null) {
+          d.snow = lastKnown;
+          d.estimated = true;
+        }
+      });
+
+      const payload = { days, stationUsed };
+      snowHistoryCache[loc.key] = payload;
+      return payload;
+    }
+
+    function renderSnowModalTabs(selectedKey) {
+      const tabsEl = document.getElementById("snow-modal-tabs");
+      if (!tabsEl) return;
+      const locs = getAllLocations();
+      tabsEl.innerHTML = locs.map(l => `
+        <button class="snow-modal-tab ${l.key === selectedKey ? "active" : ""}"
+                onclick="openSnowHistoryModal('${l.key}')">
+          ${l.isMyLocation ? "📍 " : ""}${l.shortName}
+        </button>
+      `).join("");
+    }
+
+    function renderSnowHistorySvg(days) {
+      const validPoints = days.map((d, idx) => ({ ...d, idx })).filter(d => d.snow !== null);
+      if (validPoints.length === 0) {
+        return `<div class="status">Tältä havaintoasemalta ei ole saatavilla lumensyvyysmittauksia viimeiseltä 30 päivältä.</div>`;
+      }
+
+      const W = 560;
+      const H = 205;
+      const padL = 38;
+      const padR = 16;
+      const padT = 18;
+      const padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const rawMax = Math.max(...validPoints.map(p => p.snow), 0);
+      const yMax = rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
+      const yMid = Math.round(yMax / 2);
+
+      const getX = (i) => padL + (i / Math.max(days.length - 1, 1)) * plotW;
+      const getY = (val) => padT + plotH - (val / yMax) * plotH;
+
+      // Horizontal gridlines + Y labels
+      const yTicks = [0, yMid, yMax];
+      let gridSvg = "";
+      yTicks.forEach(tick => {
+        const y = getY(tick).toFixed(1);
+        gridSvg += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1" ${tick > 0 ? 'stroke-dasharray="3,3"' : ""}/>
+          <text x="${padL - 6}" y="${(parseFloat(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${tick} cm</text>
+        `;
+      });
+
+      // Build segments for continuous valid days
+      const coords = validPoints.map(p => ({
+        x: getX(p.idx),
+        y: getY(p.snow),
+        snow: p.snow,
+        fullLabel: p.fullLabel,
+        shortLabel: p.shortLabel,
+        idx: p.idx
+      }));
+
+      const linePointsStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const firstX = coords[0].x.toFixed(1);
+      const lastX = coords[coords.length - 1].x.toFixed(1);
+      const baseY = (padT + plotH).toFixed(1);
+      const areaPath = `M ${firstX},${baseY} L ${coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" L ")} L ${lastX},${baseY} Z`;
+
+      // X-axis date ticks (every 5 days + last day)
+      let xLabelsSvg = "";
+      days.forEach((d, i) => {
+        if (i % 5 === 0 || i === days.length - 1) {
+          const x = getX(i).toFixed(1);
+          xLabelsSvg += `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${d.shortLabel}</text>`;
+        }
+      });
+
+      // Small dots on points
+      const dotsSvg = coords.map(c =>
+        `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.7" fill="var(--accent)"/>`
+      ).join("");
+
+      const latest = coords[coords.length - 1];
+
+      return `
+        <div class="snow-chart-card">
+          <div class="snow-chart-readout" id="snow-chart-readout">
+            <span>Viimeisin (${latest.fullLabel}): <strong>${latest.snow} cm</strong></span>
+            <span>Kosketa kaaviota tutkiaksesi päiviä</span>
+          </div>
+          <svg id="snow-history-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="30 päivän lumensyvyysgraafi">
+            <defs>
+              <linearGradient id="snowAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            ${gridSvg}
+            <path d="${areaPath}" fill="url(#snowAreaGrad)"/>
+            <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${linePointsStr}"/>
+            ${dotsSvg}
+            ${xLabelsSvg}
+            <line id="snow-hover-line" x1="${latest.x.toFixed(1)}" y1="${padT}" x2="${latest.x.toFixed(1)}" y2="${baseY}" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="3,2" opacity="0.75"/>
+            <circle id="snow-hover-dot" cx="${latest.x.toFixed(1)}" cy="${latest.y.toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--card-bg)" stroke-width="2"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function attachSnowChartInteractions(days) {
+      const svg = document.getElementById("snow-history-svg");
+      const readout = document.getElementById("snow-chart-readout");
+      const hoverLine = document.getElementById("snow-hover-line");
+      const hoverDot = document.getElementById("snow-hover-dot");
+      if (!svg || !readout || !hoverLine || !hoverDot) return;
+
+      const validPoints = days.map((d, idx) => ({ ...d, idx })).filter(d => d.snow !== null);
+      if (validPoints.length === 0) return;
+
+      const W = 560;
+      const H = 205;
+      const padL = 38;
+      const padR = 16;
+      const padT = 18;
+      const padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const rawMax = Math.max(...validPoints.map(p => p.snow), 0);
+      const yMax = rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
+
+      const getX = (i) => padL + (i / Math.max(days.length - 1, 1)) * plotW;
+      const getY = (val) => padT + plotH - (val / yMax) * plotH;
+
+      const updateAtClientX = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        let nearest = validPoints[0];
+        let bestDist = Infinity;
+        validPoints.forEach(p => {
+          const dist = Math.abs(getX(p.idx) - svgX);
+          if (dist < bestDist) {
+            bestDist = dist;
+            nearest = p;
+          }
+        });
+
+        const cx = getX(nearest.idx).toFixed(1);
+        const cy = getY(nearest.snow).toFixed(1);
+        hoverLine.setAttribute("x1", cx);
+        hoverLine.setAttribute("x2", cx);
+        hoverDot.setAttribute("cx", cx);
+        hoverDot.setAttribute("cy", cy);
+        readout.innerHTML = `
+          <span>${nearest.fullLabel}: <strong>${nearest.snow} cm</strong></span>
+          <span>30 vrk huippu: ${rawMax} cm</span>
+        `;
+      };
+
+      svg.addEventListener("pointermove", (e) => updateAtClientX(e.clientX));
+      svg.addEventListener("pointerdown", (e) => updateAtClientX(e.clientX));
+    }
+
+    async function openSnowHistoryModal(locationKey) {
+      activeSnowModalKey = locationKey;
+      const loc = getLocationByKey(locationKey);
+      const modal = document.getElementById("snow-history-modal");
+      const titleEl = document.getElementById("snow-modal-title");
+      const subEl = document.getElementById("snow-modal-sub");
+      const bodyEl = document.getElementById("snow-modal-body");
+
+      if (titleEl) titleEl.textContent = `❄️ Lumensyvyys – ${loc.shortName} (30 vrk)`;
+      if (subEl) subEl.textContent = `${loc.stationTitle} · päivittäinen lumensyvyys (cm)`;
+      renderSnowModalTabs(locationKey);
+
+      bodyEl.innerHTML = `<div class="status">Haetaan 30 päivän lumensyvyystietoja...</div>`;
+      modal.classList.remove("hidden");
+
+      try {
+        const { days, stationUsed } = await get30DaySnowHistory(loc);
+        // Abort if user switched tabs while loading
+        if (activeSnowModalKey !== locationKey) return;
+
+        if (subEl) subEl.textContent = `Havaintoasema: ${stationUsed}`;
+
+        const valid = days.filter(d => d.snow !== null);
+        const currentSnow = valid.length > 0 ? valid[valid.length - 1].snow : null;
+        const firstSnow = valid.length > 0 ? valid[0].snow : null;
+        let maxSnow = null;
+        let maxDateLabel = "–";
+
+        valid.forEach(d => {
+          if (maxSnow === null || d.snow >= maxSnow) {
+            maxSnow = d.snow;
+            maxDateLabel = d.shortLabel;
+          }
+        });
+
+        const diffVal = currentSnow !== null && firstSnow !== null ? currentSnow - firstSnow : null;
+        const diffStr = diffVal === null
+          ? "–"
+          : diffVal > 0
+            ? `+${diffVal} cm`
+            : `${diffVal} cm`;
+
+        bodyEl.innerHTML = `
+          <div class="snow-stats-grid">
+            <div class="snow-stat-card">
+              <span class="snow-stat-label">Nyt</span>
+              <span class="snow-stat-value">${currentSnow !== null ? currentSnow + " cm" : "–"}</span>
+              <span class="snow-stat-sub">Tuorein havainto</span>
+            </div>
+            <div class="snow-stat-card">
+              <span class="snow-stat-label">30 vrk ylin</span>
+              <span class="snow-stat-value">${maxSnow !== null ? maxSnow + " cm" : "–"}</span>
+              <span class="snow-stat-sub">${maxSnow !== null ? maxDateLabel : "Ei dataa"}</span>
+            </div>
+            <div class="snow-stat-card">
+              <span class="snow-stat-label">30 vrk muutos</span>
+              <span class="snow-stat-value">${diffStr}</span>
+              <span class="snow-stat-sub">Alusta tähän päivään</span>
+            </div>
+          </div>
+          ${renderSnowHistorySvg(days)}
+        `;
+
+        attachSnowChartInteractions(days);
+      } catch (err) {
+        if (activeSnowModalKey !== locationKey) return;
+        bodyEl.innerHTML = `<div class="status error">Lumensyvyyshistorian haku epäonnistui (${err.message}).</div>`;
+      }
+    }
+
+    function closeSnowHistoryModal() {
+      document.getElementById("snow-history-modal").classList.add("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeSnowHistoryModal();
+        closeInstallModal();
+      }
+    });
+
+    initPwaSupport();
+    syncMetaThemeColor();
     initSavedPreferences();
     loadAllWeather();
   </script>
