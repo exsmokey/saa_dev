@@ -825,7 +825,7 @@
       text-align: center;
     }
 
-    /* ================= LOCATION SEARCH ================= */
+    /* ================= LOCATION SEARCH & AUTOCOMPLETE ================= */
     .search-empty-box {
       padding: 18px 8px 14px;
       display: flex;
@@ -860,14 +860,19 @@
       line-height: 1.4;
     }
 
+    .search-autocomplete-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-empty-box .search-autocomplete-wrap {
+      max-width: 360px;
+    }
+
     .search-loc-form {
       display: flex;
       gap: 6px;
       width: 100%;
-    }
-
-    .search-empty-box .search-loc-form {
-      max-width: 360px;
     }
 
     .search-inline-bar {
@@ -889,6 +894,99 @@
 
     .search-loc-input:focus {
       border-color: var(--accent);
+    }
+
+    .search-suggestions {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      z-index: 45;
+      text-align: left;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .search-suggestion-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text);
+      text-align: left;
+      font-family: inherit;
+      transition: background-color 0.12s ease;
+    }
+
+    .search-suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-suggestion-item:hover,
+    .search-suggestion-item.active {
+      background-color: var(--accent-soft);
+    }
+
+    .search-suggestion-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .search-suggestion-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.22;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search-suggestion-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.22;
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search-suggestion-cc {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .search-suggestion-item.active .search-suggestion-cc,
+    .search-suggestion-item:hover .search-suggestion-cc {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-suggestion-status {
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
     }
 
     .quick-cities {
@@ -2124,6 +2222,14 @@
       resizeObserver: null
     };
 
+    const autocomplete = {
+      timer: null,
+      controller: null,
+      items: [],
+      activeIndex: -1,
+      activeWrap: null
+    };
+
     /* ================= UTILITIES ================= */
     const $ = (id) => document.getElementById(id);
 
@@ -2308,7 +2414,7 @@
       $("install-modal").classList.add("hidden");
     }
 
-    /* ================= THEME, TABS & SEARCH ================= */
+    /* ================= THEME, TABS, SEARCH & AUTOCOMPLETE ================= */
     function syncMetaThemeColor() {
       const explicit = document.documentElement.getAttribute("data-theme");
       const isDark = explicit ? explicit === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -2336,10 +2442,13 @@
     function buildInlineSearchBarHtml(value = "") {
       return `
         <div class="search-inline-bar" onclick="event.stopPropagation()">
-          <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
-            <input type="text" class="search-loc-input" value="${escapeHtml(value)}" placeholder="Hae toista paikkakuntaa..." aria-label="Hae paikkakuntaa">
-            <button type="submit" class="btn btn-secondary">Hae</button>
-          </form>
+          <div class="search-autocomplete-wrap">
+            <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
+              <input type="text" class="search-loc-input" value="${escapeHtml(value)}" placeholder="Hae toista paikkakuntaa..." aria-label="Hae paikkakuntaa" autocomplete="off" spellcheck="false" oninput="handleSearchAutocompleteInput(this)" onkeydown="handleSearchAutocompleteKeydown(event, this)" onfocus="handleSearchAutocompleteFocus(this)">
+              <button type="submit" class="btn btn-secondary">Hae</button>
+            </form>
+            <div class="search-suggestions hidden" role="listbox" aria-label="Paikkakuntaehdotukset"></div>
+          </div>
           <div class="search-feedback hidden"></div>
         </div>
       `;
@@ -2357,10 +2466,13 @@
           <div class="search-empty-icon" aria-hidden="true">🔍</div>
           <div class="search-empty-title">Hae sääennuste ja havainnot</div>
           <p class="search-empty-desc">Kirjoita paikkakunnan nimi nähdäksesi 10 päivän ennusteen, Ilmatieteen laitoksen säähavainnot sekä sijainnin sadetutkassa.</p>
-          <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
-            <input type="text" class="search-loc-input" placeholder="Esim. Tampere, Turku, Oulu..." aria-label="Paikkakunnan nimi">
-            <button type="submit" class="btn">Hae</button>
-          </form>
+          <div class="search-autocomplete-wrap">
+            <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
+              <input type="text" class="search-loc-input" placeholder="Esim. Tampere, Turku, Oulu..." aria-label="Paikkakunnan nimi" autocomplete="off" spellcheck="false" oninput="handleSearchAutocompleteInput(this)" onkeydown="handleSearchAutocompleteKeydown(event, this)" onfocus="handleSearchAutocompleteFocus(this)">
+              <button type="submit" class="btn">Hae</button>
+            </form>
+            <div class="search-suggestions hidden" role="listbox" aria-label="Paikkakuntaehdotukset"></div>
+          </div>
           <div class="search-feedback hidden"></div>
           <div class="quick-cities">
             ${["Tampere", "Turku", "Oulu", "Rovaniemi"].map((city) =>
@@ -2412,10 +2524,219 @@
       });
     }
 
+    function formatGeocodeMeta(hit) {
+      const nameLower = (hit.name || "").toLowerCase();
+      const parts = [];
+      const addUnique = (val) => {
+        const v = (val || "").trim();
+        if (!v) return;
+        const low = v.toLowerCase();
+        if (low !== nameLower && !parts.some((p) => p.toLowerCase() === low)) {
+          parts.push(v);
+        }
+      };
+
+      addUnique(hit.admin3);
+      addUnique(hit.admin1);
+      if (hit.country_code !== "FI" || parts.length === 0) {
+        addUnique(hit.country);
+      }
+
+      const displayName = hit.admin1 && hit.admin1.toLowerCase() !== nameLower
+        ? `${hit.name}, ${hit.admin1}`
+        : hit.country && hit.country_code !== "FI"
+          ? `${hit.name}, ${hit.country}`
+          : hit.name;
+
+      return {
+        displayName,
+        subLabel: parts.join(", ") || hit.country || ""
+      };
+    }
+
+    async function fetchGeocodeSuggestions(query, signal = undefined) {
+      const res = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=fi&format=json`,
+        { cache: "no-store", signal }
+      );
+      if (!res.ok) throw new Error("Haku epäonnistui");
+      const data = await res.json();
+      const raw = Array.isArray(data.results) ? data.results : [];
+
+      // Suomalaiset osumat listan kärkeen alkuperäisessä osuvuusjärjestyksessä
+      const fi = raw.filter((r) => r.country_code === "FI");
+      const other = raw.filter((r) => r.country_code !== "FI");
+      return [...fi, ...other].slice(0, 6);
+    }
+
+    function closeSearchSuggestions() {
+      if (autocomplete.timer) {
+        clearTimeout(autocomplete.timer);
+        autocomplete.timer = null;
+      }
+      if (autocomplete.controller) {
+        autocomplete.controller.abort();
+        autocomplete.controller = null;
+      }
+      autocomplete.items = [];
+      autocomplete.activeIndex = -1;
+      autocomplete.activeWrap = null;
+      document.querySelectorAll(".search-suggestions").forEach((el) => {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+      });
+    }
+
+    function renderSearchSuggestions(wrapEl, items, emptyQuery = "") {
+      const listEl = wrapEl?.querySelector(".search-suggestions");
+      if (!listEl) return;
+
+      autocomplete.activeWrap = wrapEl;
+      autocomplete.items = items;
+      autocomplete.activeIndex = -1;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="search-suggestion-status">Ei osumia haulle ”${escapeHtml(emptyQuery)}”</div>`;
+        listEl.classList.remove("hidden");
+        return;
+      }
+
+      listEl.innerHTML = items.map((hit, idx) => {
+        const meta = formatGeocodeMeta(hit);
+        const cc = hit.country_code ? `<span class="search-suggestion-cc">${escapeHtml(hit.country_code)}</span>` : "";
+        return `
+          <button type="button" class="search-suggestion-item" role="option" aria-selected="false" data-index="${idx}"
+                  onmousedown="event.preventDefault()"
+                  onclick="event.stopPropagation(); selectSearchSuggestion(${idx});">
+            <span class="search-suggestion-main">
+              <span class="search-suggestion-name">${escapeHtml(hit.name)}</span>
+              ${meta.subLabel ? `<span class="search-suggestion-sub">${escapeHtml(meta.subLabel)}</span>` : ""}
+            </span>
+            ${cc}
+          </button>
+        `;
+      }).join("");
+
+      listEl.classList.remove("hidden");
+    }
+
+    function updateAutocompleteActiveItem() {
+      const listEl = autocomplete.activeWrap?.querySelector(".search-suggestions");
+      if (!listEl) return;
+      const buttons = listEl.querySelectorAll(".search-suggestion-item");
+      buttons.forEach((btn, i) => {
+        const isActive = i === autocomplete.activeIndex;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+        if (isActive) btn.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function handleSearchAutocompleteInput(inputEl) {
+      const query = (inputEl.value || "").trim();
+      const wrapEl = inputEl.closest(".search-autocomplete-wrap");
+      showSearchFeedback("");
+
+      if (autocomplete.timer) clearTimeout(autocomplete.timer);
+      if (autocomplete.controller) autocomplete.controller.abort();
+
+      if (query.length < 2) {
+        closeSearchSuggestions();
+        return;
+      }
+
+      autocomplete.timer = setTimeout(async () => {
+        const controller = new AbortController();
+        autocomplete.controller = controller;
+        try {
+          const results = await fetchGeocodeSuggestions(query, controller.signal);
+          if (autocomplete.controller !== controller) return;
+          if ((inputEl.value || "").trim() !== query) return;
+          renderSearchSuggestions(wrapEl, results, query);
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+          closeSearchSuggestions();
+        }
+      }, 250);
+    }
+
+    function handleSearchAutocompleteFocus(inputEl) {
+      const query = (inputEl.value || "").trim();
+      if (query.length >= 2 && query.toLowerCase() !== (state.searchedLoc?.shortName || "").toLowerCase()) {
+        handleSearchAutocompleteInput(inputEl);
+      }
+    }
+
+    function handleSearchAutocompleteKeydown(e, inputEl) {
+      const wrapEl = inputEl.closest(".search-autocomplete-wrap");
+      const listEl = wrapEl?.querySelector(".search-suggestions");
+      const isOpen = listEl && !listEl.classList.contains("hidden") && autocomplete.items.length > 0;
+
+      if (e.key === "Escape") {
+        if (listEl && !listEl.classList.contains("hidden")) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeSearchSuggestions();
+        }
+        return;
+      }
+
+      if (!isOpen) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        autocomplete.activeIndex = (autocomplete.activeIndex + 1) % autocomplete.items.length;
+        updateAutocompleteActiveItem();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        autocomplete.activeIndex = (autocomplete.activeIndex - 1 + autocomplete.items.length) % autocomplete.items.length;
+        updateAutocompleteActiveItem();
+      } else if (e.key === "Enter" && autocomplete.activeIndex >= 0) {
+        e.preventDefault();
+        selectSearchSuggestion(autocomplete.activeIndex);
+      }
+    }
+
+    async function selectSearchSuggestion(index) {
+      const hit = autocomplete.items[index];
+      closeSearchSuggestions();
+      if (!hit) return;
+      await applyGeocodedHit(hit);
+    }
+
+    async function applyGeocodedHit(hit) {
+      const { displayName } = formatGeocodeMeta(hit);
+      state.searchedLoc = buildSearchedLocation(hit.latitude, hit.longitude, displayName, hit.name);
+      delete state.obsHistory.search;
+
+      store.set("weather_searched_location", JSON.stringify({
+        lat: hit.latitude,
+        lon: hit.longitude,
+        displayName,
+        shortName: hit.name
+      }));
+
+      const tabBtn = $("tab-search");
+      if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(hit.name)}</span>`;
+      updateSubtitle();
+      applyLocationSelectionUI("search", true);
+
+      await Promise.all([
+        fetchLocationWeather(state.searchedLoc),
+        fetchLocationObservations(state.searchedLoc),
+        loadWeatherWarnings()
+      ]);
+
+      renderAllCards();
+      updateLocationBadges("search");
+      updateRadarMarkers();
+    }
+
     async function searchLocationByName(rawQuery, formEl = null) {
       const query = (rawQuery || "").trim();
       if (!query) return;
 
+      closeSearchSuggestions();
       showSearchFeedback("");
       const submitBtn = formEl?.querySelector("button[type='submit']");
       const origText = submitBtn ? submitBtn.textContent : "Hae";
@@ -2425,49 +2746,12 @@
       }
 
       try {
-        const res = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=fi&format=json`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error("Haku epäonnistui");
-        const data = await res.json();
-        const results = Array.isArray(data.results) ? data.results : [];
-
+        const results = await fetchGeocodeSuggestions(query);
         if (results.length === 0) {
           showSearchFeedback(`Paikkakuntaa "${query}" ei löytynyt.`);
           return;
         }
-
-        const hit = results.find((r) => r.country_code === "FI") || results[0];
-        const displayName = hit.admin1 && hit.admin1.toLowerCase() !== hit.name.toLowerCase()
-          ? `${hit.name}, ${hit.admin1}`
-          : hit.country && hit.country_code !== "FI"
-            ? `${hit.name}, ${hit.country}`
-            : hit.name;
-
-        state.searchedLoc = buildSearchedLocation(hit.latitude, hit.longitude, displayName, hit.name);
-        delete state.obsHistory.search;
-
-        store.set("weather_searched_location", JSON.stringify({
-          lat: hit.latitude,
-          lon: hit.longitude,
-          displayName,
-          shortName: hit.name
-        }));
-
-        const tabBtn = $("tab-search");
-        if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(hit.name)}</span>`;
-        updateSubtitle();
-        applyLocationSelectionUI("search", true);
-
-        await Promise.all([
-          fetchLocationWeather(state.searchedLoc),
-          fetchLocationObservations(state.searchedLoc)
-        ]);
-
-        renderAllCards();
-        updateLocationBadges("search");
-        updateRadarMarkers();
+        await applyGeocodedHit(results[0]);
       } catch {
         showSearchFeedback("Haku epäonnistui. Tarkista verkkoyhteys.");
       } finally {
@@ -2631,6 +2915,7 @@
     function toggleObservationsView() {
       const toObs = state.view === "forecast";
       state.view = toObs ? "observations" : "forecast";
+      closeSearchSuggestions();
 
       $("weather-grid").classList.toggle("hidden", toObs);
       $("location-badges").classList.toggle("hidden", toObs);
@@ -4404,9 +4689,16 @@
       $("obs-history-modal").classList.add("hidden");
     }
 
-    /* ================= GLOBAL KEYBOARD & INIT ================= */
+    /* ================= GLOBAL EVENTS & INIT ================= */
+    document.addEventListener("click", (e) => {
+      if (!e.target?.closest?.(".search-autocomplete-wrap")) {
+        closeSearchSuggestions();
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeSearchSuggestions();
         closeForecastChartModal();
         closeObsHistoryModal();
         closeInstallModal();
