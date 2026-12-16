@@ -48,6 +48,8 @@
       --chart-grid: #e2e8f0;
       --map-bg: #dbeafe;
       --map-tile-filter: none;
+      --map-overlay-bg: rgba(255, 255, 255, 0.88);
+      --map-overlay-border: rgba(15, 23, 42, 0.14);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -77,6 +79,8 @@
         --chart-grid: #1e293b;
         --map-bg: #0f172a;
         --map-tile-filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(1.12) saturate(0.85);
+        --map-overlay-bg: rgba(17, 24, 39, 0.86);
+        --map-overlay-border: rgba(241, 245, 249, 0.16);
       }
     }
 
@@ -106,6 +110,8 @@
       --chart-grid: #1e293b;
       --map-bg: #0f172a;
       --map-tile-filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(1.12) saturate(0.85);
+      --map-overlay-bg: rgba(17, 24, 39, 0.86);
+      --map-overlay-border: rgba(241, 245, 249, 0.16);
     }
 
     /* ================= BASE & LAYOUT ================= */
@@ -625,7 +631,7 @@
 
     .day-row {
       display: grid;
-      grid-template-columns: 1fr 1.7rem auto minmax(6.2rem, auto) 0.75rem;
+      grid-template-columns: 1fr 1.7rem auto 5.2rem 0.75rem;
       align-items: center;
       gap: 8px;
       padding: 9px 6px;
@@ -702,7 +708,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       line-height: 1.3;
@@ -712,18 +718,6 @@
     .details .snow-tag {
       color: var(--accent);
       font-weight: 600;
-    }
-
-    .precip-prob {
-      font-size: 0.69rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-left: 2px;
-    }
-
-    .precip-prob.high {
-      color: var(--accent);
-      font-weight: 700;
     }
 
     .wind-inline {
@@ -831,7 +825,7 @@
       text-align: center;
     }
 
-    /* ================= LOCATION SEARCH & GPS ================= */
+    /* ================= LOCATION SEARCH ================= */
     .search-empty-box {
       padding: 18px 8px 14px;
       display: flex;
@@ -873,7 +867,7 @@
     }
 
     .search-empty-box .search-loc-form {
-      max-width: 380px;
+      max-width: 360px;
     }
 
     .search-inline-bar {
@@ -897,18 +891,13 @@
       border-color: var(--accent);
     }
 
-    .btn-gps {
-      flex-shrink: 0;
-      padding: 7px 10px;
-    }
-
     .quick-cities {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
       margin-top: 2px;
-      max-width: 380px;
+      max-width: 360px;
     }
 
     .quick-city-chip {
@@ -929,12 +918,6 @@
       background: var(--accent-soft);
     }
 
-    .quick-city-chip.gps-chip {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
     .search-feedback {
       font-size: 0.76rem;
       color: var(--warm);
@@ -942,11 +925,7 @@
       text-align: left;
     }
 
-    .search-feedback.info {
-      color: var(--accent);
-    }
-
-    /* ================= OBSERVATIONS, RADAR & FMI LINK ================= */
+    /* ================= OBSERVATIONS, FMI WMS RADAR & FMI LINK ================= */
     .obs-bottom-layout {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
@@ -976,6 +955,10 @@
       gap: 8px;
     }
 
+    .radar-title-wrap {
+      min-width: 0;
+    }
+
     .radar-title-wrap h2 {
       font-size: 1.05rem;
       font-weight: 800;
@@ -988,14 +971,20 @@
       font-size: 0.74rem;
       color: var(--muted);
       margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .radar-time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 9px;
-      padding: 5px 9px;
+      border-radius: 10px;
+      padding: 5px 10px;
       font-size: 0.76rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -1003,15 +992,42 @@
       flex-shrink: 0;
     }
 
+    .radar-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      flex-shrink: 0;
+    }
+
+    .radar-live-dot.past {
+      background-color: var(--accent);
+    }
+
+    .radar-live-dot.loading {
+      background-color: #f59e0b;
+      animation: radarPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes radarPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
     .radar-map-wrap {
       position: relative;
       width: 100%;
-      height: 310px;
+      height: 325px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
       background-color: var(--map-bg);
       z-index: 1;
+      transition: height 0.22s ease;
+    }
+
+    .radar-map-wrap.expanded {
+      height: 490px;
     }
 
     #radar-map {
@@ -1029,6 +1045,97 @@
       filter: var(--map-tile-filter);
     }
 
+    /* Floating map controls overlay */
+    .radar-map-tools {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .radar-tool-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--map-overlay-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--map-overlay-border);
+      border-radius: 10px;
+      padding: 2px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      pointer-events: auto;
+    }
+
+    .radar-tool-group.vertical {
+      flex-direction: column;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .radar-seg-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .radar-seg-btn:hover:not(.active) {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .radar-seg-btn.active {
+      background: var(--accent);
+      color: var(--btn-text);
+    }
+
+    .radar-float-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .radar-float-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .radar-float-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Timeline scrubber bar */
+    .radar-timeline-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .radar-controls {
       display: flex;
       align-items: center;
@@ -1036,24 +1143,29 @@
     }
 
     .radar-btn {
-      background-color: var(--surface-2);
+      background-color: var(--card-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      width: 34px;
+      height: 34px;
+      padding: 0;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .radar-btn:hover {
       border-color: var(--accent);
+      color: var(--accent);
       background-color: var(--accent-soft);
+    }
+
+    .radar-btn:active {
+      transform: scale(0.95);
     }
 
     .radar-btn.playing {
@@ -1062,12 +1174,31 @@
       border-color: var(--accent);
     }
 
-    .radar-slider {
+    .radar-slider-wrap {
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      padding: 0 2px;
+    }
+
+    .radar-slider {
+      width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
       height: 6px;
-      min-width: 50px;
+      margin: 4px 0 1px;
+    }
+
+    .radar-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      user-select: none;
     }
 
     .radar-footer {
@@ -1075,7 +1206,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
       flex-wrap: wrap;
     }
@@ -1084,14 +1215,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      font-variant-numeric: tabular-nums;
     }
 
     .radar-scale-bar {
-      width: 64px;
+      width: 82px;
       height: 7px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 45%, #facc15 75%, #ef4444 100%);
+      background: linear-gradient(90deg, #60a5fa 0%, #22c55e 38%, #facc15 68%, #f97316 84%, #dc2626 100%);
       display: inline-block;
+    }
+
+    .radar-scale-bar.dbz {
+      background: linear-gradient(90deg, #38bdf8 0%, #34d399 35%, #facc15 62%, #fb923c 80%, #c026d3 100%);
     }
 
     .radar-footer a {
@@ -1619,16 +1755,17 @@
       .obs-metric-label { font-size: 0.68rem; }
       .hist-link-hint { font-size: 0.6rem; }
       .obs-metric-val { font-size: 0.94rem; }
-      .radar-map-wrap { height: 265px; }
+      .radar-map-wrap { height: 280px; }
+      .radar-map-wrap.expanded { height: 420px; }
+      .radar-time-pill { font-size: 0.7rem; padding: 4px 8px; }
+      .radar-btn { width: 32px; height: 32px; }
       .obs-fmi-card { padding: 13px 12px; }
-      .day-row { grid-template-columns: 1fr 1.4rem auto auto 0.65rem; gap: 4px; padding: 8px 2px; }
+      .day-row { grid-template-columns: 1fr 1.45rem auto 4.5rem 0.7rem; gap: 4px; padding: 8px 2px; }
       .temp-pair { gap: 3px; }
-      .temp-max { min-width: 1.9rem; font-size: 0.9rem; }
-      .temp-min { min-width: 1.8rem; font-size: 0.8rem; }
-      .details { font-size: 0.71rem; }
-      .precip-prob { font-size: 0.64rem; }
+      .temp-max { min-width: 2rem; font-size: 0.92rem; }
+      .temp-min { min-width: 1.9rem; font-size: 0.82rem; }
       .hourly-panel { padding: 8px 4px; }
-      .hourly-meta { gap: 6px; font-size: 0.73rem; }
+      .hourly-meta { gap: 6px; font-size: 0.76rem; }
       .hist-modal { padding: 14px 12px; }
       .hist-modal-tab { padding: 5px 6px; font-size: 0.71rem; }
       .hist-stat-value { font-size: 0.9rem; }
@@ -1805,31 +1942,66 @@
         <article class="card radar-card" id="obs-radar-card">
           <div class="radar-header">
             <div class="radar-title-wrap">
-              <h2>🌧️ Sadetutka (FMI WMS)</h2>
-              <p class="radar-subtitle" id="radar-layer-subtitle">Sateen intensiteetti · viimeiset 2 h</p>
+              <h2>🌧️ Sadetutka</h2>
+              <p class="radar-subtitle" id="radar-layer-subtitle">Ilmatieteen laitos · Sateen intensiteetti (mm/h)</p>
             </div>
-            <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
+            <span class="radar-time-pill" id="radar-time-pill">
+              <span class="radar-live-dot loading" id="radar-live-dot" aria-hidden="true"></span>
+              <span id="radar-time-label">Haetaan...</span>
+            </span>
           </div>
 
-          <div class="radar-map-wrap">
+          <div class="radar-map-wrap" id="radar-map-wrap">
             <div id="radar-map" role="region" aria-label="Interaktiivinen Ilmatieteen laitoksen sadetutkakartta"></div>
+
+            <!-- Kelluvat karttatyökalut oikeassa yläkulmassa -->
+            <div class="radar-map-tools" id="radar-map-tools">
+              <div class="radar-tool-group" role="group" aria-label="Tutkakerroksen valinta">
+                <button type="button" class="radar-seg-btn active" id="radar-mode-rr" onclick="setFmiRadarLayer('rr')" aria-pressed="true" title="Sateen intensiteetti (mm/h)">mm/h</button>
+                <button type="button" class="radar-seg-btn" id="radar-mode-dbz" onclick="setFmiRadarLayer('dbz')" aria-pressed="false" title="Tutkaheijastuvuus (dBZ) – näyttää myös kevyen lumisateen">dBZ</button>
+              </div>
+
+              <div class="radar-tool-group vertical" role="group" aria-label="Kartan työkalut">
+                <button type="button" class="radar-float-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Peruskartta / Maastokartta)" aria-label="Vaihda karttapohja">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="radar-float-btn" onclick="recenterRadarMap()" title="Keskitä kartta paikkakuntiin" aria-label="Keskitä kartta">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="radar-float-btn" id="radar-expand-btn" onclick="toggleRadarExpand()" title="Laajenna tai pienennä tutkakarttaa" aria-label="Laajenna karttaa">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="radar-controls">
-            <button class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">▶</button>
-            <button class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
-            <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(parseInt(this.value, 10))" aria-label="Tutkakuvan aikajana">
-            <button class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
-            <button class="radar-btn" id="radar-layer-btn" onclick="toggleFmiRadarLayer()" title="Vaihda tutkakerros (Sateen intensiteetti / Tutkaheijastuvuus dBZ)" aria-label="Vaihda tutkakerros">mm/h</button>
-            <button class="radar-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Kartta / Maasto)" aria-label="Vaihda karttapohja">🗺️</button>
-            <button class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">🎯</button>
+          <div class="radar-timeline-box">
+            <div class="radar-controls">
+              <button type="button" class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <button type="button" class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva (-10 min)" aria-label="Edellinen tutkakuva">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div class="radar-slider-wrap">
+                <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="onRadarSliderInput(parseInt(this.value, 10))" aria-label="Tutkakuvan aikajana">
+                <div class="radar-ticks" aria-hidden="true">
+                  <span id="radar-tick-start">-2 h</span>
+                  <span id="radar-tick-mid">-1 h</span>
+                  <span id="radar-tick-end">Nyt</span>
+                </div>
+              </div>
+              <button type="button" class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva (+10 min)" aria-label="Seuraava tutkakuva">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
           </div>
 
           <div class="radar-footer">
             <div class="radar-legend">
-              <span>Heikko</span>
-              <span class="radar-scale-bar" aria-hidden="true"></span>
-              <span>Voimakas</span>
+              <span id="radar-legend-min">Heikko</span>
+              <span class="radar-scale-bar" id="radar-scale-bar" aria-hidden="true"></span>
+              <span id="radar-legend-max">Voimakas (mm/h)</span>
             </div>
             <span>Kartta: OpenStreetMap · Tutka: <a href="https://www.ilmatieteenlaitos.fi/avoin-data" target="_blank" rel="noopener noreferrer">Ilmatieteen laitos (WMS)</a></span>
           </div>
@@ -1980,14 +2152,27 @@
     const FMI_RADAR_LAYERS = {
       rr: {
         layer: "Radar:suomi_rr_eureffin",
-        btnLabel: "mm/h",
-        subtitle: "Sateen intensiteetti (mm/h) · viimeiset 2 h"
+        subtitle: "Ilmatieteen laitos · Sateen intensiteetti (mm/h)",
+        legendMin: "0,1",
+        legendMax: "20+ mm/h",
+        isDbz: false
       },
       dbz: {
         layer: "Radar:suomi_dbz_eureffin",
-        btnLabel: "dBZ",
-        subtitle: "Tutkaheijastuvuus (dBZ) · viimeiset 2 h"
+        subtitle: "Ilmatieteen laitos · Tutkaheijastuvuus (dBZ)",
+        legendMin: "Heikko",
+        legendMax: "Voimakas (dBZ)",
+        isDbz: true
       }
+    };
+
+    const RADAR_ICONS = {
+      play: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      pause: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>`,
+      mapOsm: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+      mapTopo: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 7 3-5 5 9H3z"/></svg>`,
+      expand: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
+      compress: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
     };
 
     const BASE_LOCATIONS = [
@@ -2042,9 +2227,11 @@
       baseLayer: null,
       style: "osm",
       layerMode: "rr",
+      expanded: false,
       frameLayers: [],
       frames: [],
       idx: 0,
+      playing: false,
       timer: null,
       preloadTimer: null,
       markersLayer: null,
@@ -2097,12 +2284,6 @@
       return `${formatDecimal(value, 1)} mm`;
     }
 
-    function formatPrecipProbHtml(prob) {
-      if (typeof prob !== "number" || Number.isNaN(prob)) return "";
-      const p = Math.round(prob);
-      return `<span class="precip-prob${p >= 50 ? " high" : ""}" title="Sateen todennäköisyys ${p} %">· ${p}%</span>`;
-    }
-
     function slugifyFinnish(str) {
       return (str || "")
         .toLowerCase()
@@ -2122,13 +2303,12 @@
       return getAllLocations().find((l) => l.key === key) || BASE_LOCATIONS[0];
     }
 
-    function buildSearchedLocation(lat, lon, displayName, shortName, city, viaGps = false) {
+    function buildSearchedLocation(lat, lon, displayName, shortName, city) {
       const slug = slugifyFinnish(city || shortName);
       const bbox = `${(lon - 0.35).toFixed(3)},${(lat - 0.25).toFixed(3)},${(lon + 0.35).toFixed(3)},${(lat + 0.25).toFixed(3)}`;
       return {
         key: "search",
         isSearched: true,
-        viaGps: Boolean(viaGps),
         name: displayName,
         shortName,
         stationTitle: `${shortName} (lähin asema)`,
@@ -2257,7 +2437,7 @@
       $("install-modal").classList.add("hidden");
     }
 
-    /* ================= THEME, TABS, SEARCH & GPS ================= */
+    /* ================= THEME, TABS & SEARCH ================= */
     function syncMetaThemeColor() {
       const explicit = document.documentElement.getAttribute("data-theme");
       const isDark = explicit ? explicit === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -2287,7 +2467,6 @@
         <div class="search-inline-bar" onclick="event.stopPropagation()">
           <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
             <input type="text" class="search-loc-input" value="${escapeHtml(value)}" placeholder="Hae toista paikkakuntaa..." aria-label="Hae paikkakuntaa">
-            <button type="button" class="btn btn-icon btn-gps" onclick="event.stopPropagation(); locateUserByGps(this);" title="Paikanna nykyinen sijainti (GPS)" aria-label="Paikanna nykyinen sijainti">📍</button>
             <button type="submit" class="btn btn-secondary">Hae</button>
           </form>
           <div class="search-feedback hidden"></div>
@@ -2300,21 +2479,19 @@
         <div class="card-header">
           <div>
             <h2>Hae paikkakuntaa</h2>
-            <p class="card-meta">Valitse kaupunki, kunta tai paikanna sijainti</p>
+            <p class="card-meta">Valitse kaupunki, kunta tai kylä</p>
           </div>
         </div>
         <div class="search-empty-box" onclick="event.stopPropagation()">
           <div class="search-empty-icon" aria-hidden="true">🔍</div>
           <div class="search-empty-title">Hae sääennuste ja havainnot</div>
-          <p class="search-empty-desc">Kirjoita paikkakunnan nimi tai käytä GPS-paikannusta nähdäksesi 10 päivän ennusteen, Ilmatieteen laitoksen säähavainnot sekä sijainnin sadetutkassa.</p>
+          <p class="search-empty-desc">Kirjoita paikkakunnan nimi nähdäksesi 10 päivän ennusteen, Ilmatieteen laitoksen säähavainnot sekä sijainnin sadetutkassa.</p>
           <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
             <input type="text" class="search-loc-input" placeholder="Esim. Tampere, Turku, Oulu..." aria-label="Paikkakunnan nimi">
-            <button type="button" class="btn btn-icon btn-gps" onclick="event.stopPropagation(); locateUserByGps(this);" title="Paikanna nykyinen sijainti (GPS)" aria-label="Paikanna nykyinen sijainti">📍</button>
             <button type="submit" class="btn">Hae</button>
           </form>
           <div class="search-feedback hidden"></div>
           <div class="quick-cities">
-            <button type="button" class="quick-city-chip gps-chip" onclick="locateUserByGps(this)">📍 Oma sijainti</button>
             ${["Tampere", "Turku", "Oulu", "Rovaniemi"].map((city) =>
               `<button type="button" class="quick-city-chip" onclick="searchLocationByName('${city}')">${city}</button>`
             ).join("")}
@@ -2391,146 +2568,11 @@
       }
     }
 
-    function showSearchFeedback(msg, isInfo = false) {
+    function showSearchFeedback(msg) {
       document.querySelectorAll(".search-feedback").forEach((el) => {
         el.textContent = msg;
-        el.classList.toggle("info", isInfo);
         el.classList.toggle("hidden", !msg);
       });
-    }
-
-    async function applySearchedLocation(lat, lon, displayName, shortName, city, viaGps = false) {
-      state.searchedLoc = buildSearchedLocation(lat, lon, displayName, shortName, city, viaGps);
-      delete state.obsHistory.search;
-
-      store.set("weather_searched_location", JSON.stringify({
-        lat,
-        lon,
-        displayName,
-        shortName,
-        city,
-        viaGps
-      }));
-
-      const tabBtn = $("tab-search");
-      if (tabBtn) {
-        const icon = viaGps ? "📍" : "🔍";
-        tabBtn.innerHTML = `<span>${icon} ${escapeHtml(shortName)}</span>`;
-      }
-      updateSubtitle();
-      applyLocationSelectionUI("search", true);
-
-      await Promise.all([
-        fetchLocationWeather(state.searchedLoc),
-        fetchLocationObservations(state.searchedLoc),
-        loadWeatherWarnings()
-      ]);
-
-      renderAllCards();
-      updateLocationBadges("search");
-      renderObsFmiCard("search");
-      updateRadarMarkers();
-    }
-
-    async function reverseGeocodeCoords(lat, lon) {
-      // 1. Ensisijainen: BigDataCloud (CORS-yhteensopiva, ei API-avainta, suomenkielinen)
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(
-          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=fi`,
-          { signal: controller.signal, cache: "no-store" }
-        );
-        clearTimeout(timer);
-        if (res.ok) {
-          const d = await res.json();
-          const district = d.locality || "";
-          const city = d.city || d.locality || d.principalSubdivision || "";
-          const shortName = district || city;
-          if (shortName) {
-            const displayName = city && district && city.toLowerCase() !== district.toLowerCase()
-              ? `${district}, ${city}`
-              : d.principalSubdivision && d.principalSubdivision.toLowerCase() !== shortName.toLowerCase()
-                ? `${shortName}, ${d.principalSubdivision}`
-                : shortName;
-            return { displayName, shortName, city: city || shortName };
-          }
-        }
-      } catch {}
-
-      // 2. Varapalvelu: OpenStreetMap Nominatim
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=fi`,
-          { signal: controller.signal, cache: "no-store" }
-        );
-        clearTimeout(timer);
-        if (res.ok) {
-          const d = await res.json();
-          const a = d.address || {};
-          const district = a.suburb || a.neighbourhood || a.quarter || a.village || "";
-          const city = a.city || a.town || a.municipality || a.county || "";
-          const shortName = district || city;
-          if (shortName) {
-            const displayName = city && district && city.toLowerCase() !== district.toLowerCase()
-              ? `${district}, ${city}`
-              : shortName;
-            return { displayName, shortName, city: city || shortName };
-          }
-        }
-      } catch {}
-
-      return {
-        displayName: `Oma sijainti (${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E)`,
-        shortName: "Oma sijainti",
-        city: ""
-      };
-    }
-
-    async function locateUserByGps(triggerBtn = null) {
-      if (!navigator.geolocation) {
-        showSearchFeedback("Selaimesi ei tue GPS-paikannusta.");
-        return;
-      }
-      if (window.isSecureContext === false) {
-        showSearchFeedback("GPS-paikannus vaatii suojatun https://-yhteyden.");
-        return;
-      }
-
-      const gpsBtns = document.querySelectorAll(".btn-gps, .gps-chip");
-      gpsBtns.forEach((b) => { b.disabled = true; });
-      const origText = triggerBtn ? triggerBtn.textContent : "";
-      if (triggerBtn) triggerBtn.textContent = triggerBtn.classList.contains("gps-chip") ? "⏳ Paikannetaan..." : "⏳";
-      showSearchFeedback("Haetaan nykyistä sijaintia...", true);
-
-      try {
-        const position = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: false,
-            timeout: 10000,
-            maximumAge: 300000
-          });
-        });
-
-        const lat = Math.round(position.coords.latitude * 10000) / 10000;
-        const lon = Math.round(position.coords.longitude * 10000) / 10000;
-        const place = await reverseGeocodeCoords(lat, lon);
-        showSearchFeedback("");
-        await applySearchedLocation(lat, lon, place.displayName, place.shortName, place.city, true);
-      } catch (err) {
-        let msg = "Sijainnin haku epäonnistui.";
-        if (err?.code === 1) msg = "Sijaintilupa evätty. Salli paikannus selaimen asetuksista.";
-        else if (err?.code === 2) msg = "Sijaintia ei saatu määritettyä juuri nyt.";
-        else if (err?.code === 3) msg = "Paikannus aikakatkaistiin. Yritä uudelleen.";
-        showSearchFeedback(msg);
-      } finally {
-        gpsBtns.forEach((b) => { b.disabled = false; });
-        if (triggerBtn && document.body.contains(triggerBtn)) {
-          triggerBtn.textContent = origText;
-        }
-      }
     }
 
     async function searchLocationByName(rawQuery, formEl = null) {
@@ -2566,7 +2608,31 @@
             ? `${hit.name}, ${hit.country}`
             : hit.name;
 
-        await applySearchedLocation(hit.latitude, hit.longitude, displayName, hit.name, hit.name, false);
+        state.searchedLoc = buildSearchedLocation(hit.latitude, hit.longitude, displayName, hit.name, hit.name);
+        delete state.obsHistory.search;
+
+        store.set("weather_searched_location", JSON.stringify({
+          lat: hit.latitude,
+          lon: hit.longitude,
+          displayName,
+          shortName: hit.name,
+          city: hit.name
+        }));
+
+        const tabBtn = $("tab-search");
+        if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(hit.name)}</span>`;
+        updateSubtitle();
+        applyLocationSelectionUI("search", true);
+
+        await Promise.all([
+          fetchLocationWeather(state.searchedLoc),
+          fetchLocationObservations(state.searchedLoc)
+        ]);
+
+        renderAllCards();
+        updateLocationBadges("search");
+        renderObsFmiCard("search");
+        updateRadarMarkers();
       } catch {
         showSearchFeedback("Haku epäonnistui. Tarkista verkkoyhteys.");
       } finally {
@@ -2585,13 +2651,10 @@
           if (p && typeof p.lat === "number" && typeof p.lon === "number") {
             state.searchedLoc = buildSearchedLocation(
               p.lat, p.lon, p.displayName || p.shortName || "Haettu kohde",
-              p.shortName || "Haettu", p.city || p.shortName || "", Boolean(p.viaGps)
+              p.shortName || "Haettu", p.city || p.shortName || ""
             );
             const tabBtn = $("tab-search");
-            if (tabBtn) {
-              const icon = state.searchedLoc.viaGps ? "📍" : "🔍";
-              tabBtn.innerHTML = `<span>${icon} ${escapeHtml(state.searchedLoc.shortName)}</span>`;
-            }
+            if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(state.searchedLoc.shortName)}</span>`;
           }
         } catch {}
       }
@@ -2720,7 +2783,6 @@
           temp: hourly.temperature_2m[i],
           code: hourly.weather_code[i],
           precip: hourly.precipitation[i],
-          precipProb: hourly.precipitation_probability?.[i] ?? null,
           snow: hourly.snowfall?.[i] ?? 0,
           wind: hourly.wind_speed_10m[i],
           gust: hourly.wind_gusts_10m?.[i] ?? null,
@@ -2751,6 +2813,7 @@
         loadAllObservations();
       } else {
         stopRadarAnimation();
+        stopRadarPreload();
       }
     }
 
@@ -2924,10 +2987,8 @@
       const pts = daily.time.map((dateStr, idx) => {
         const dInfo = formatDateFi(dateStr, idx);
         const rain = daily.precipitation_sum[idx] ?? 0;
-        const prob = daily.precipitation_probability_max?.[idx];
         const snow = daily.snowfall_sum?.[idx] ?? 0;
-        const probNote = typeof prob === "number" ? ` · ${Math.round(prob)} %` : "";
-        const snowNote = snow >= 0.5 ? ` (❄️ ~${Math.round(snow)} cm)` : "";
+        const snowNote = snow >= 0.5 ? ` (❄️ ~${Math.round(snow)} cm lunta)` : "";
         return {
           idx,
           shortLabel: dInfo.short,
@@ -2936,7 +2997,7 @@
           snow,
           x: getX(idx),
           y: getY(rain),
-          readout: `${idx <= 1 ? dInfo.label : `${dInfo.label} ${dInfo.sub}`}: <strong>${formatMm(rain)}</strong>${probNote}${snowNote}`
+          readout: `${idx <= 1 ? dInfo.label : `${dInfo.label} ${dInfo.sub}`}: <strong>${formatMm(rain)}</strong>${snowNote}`
         };
       });
 
@@ -3102,7 +3163,7 @@
       const loc = getLocationByKey(locationKey);
       const titles = {
         temp: [`🌡️ Lämpötilaennuste – ${loc.shortName} (10 vrk)`, `${loc.name} · vuorokauden ylin ja alin lämpötila (°C)`],
-        rain: [`💧 Sade-ennuste – ${loc.shortName} (10 vrk)`, `${loc.name} · vuorokauden sadekertymä (mm) ja todennäköisyys (%)`]
+        rain: [`💧 Sade-ennuste – ${loc.shortName} (10 vrk)`, `${loc.name} · vuorokauden sadekertymä (mm)`]
       };
 
       const [title, sub] = titles[metric] || titles.temp;
@@ -3116,7 +3177,7 @@
       $("fc-modal-loc-tabs").innerHTML = getAllLocations().map((l) => `
         <button class="hist-modal-tab ${l.key === locationKey ? "active" : ""}"
                 onclick="openForecastChartModal('${l.key}', state.fcChartMetric)">
-          ${l.isSearched ? (l.viaGps ? "📍 " : "🔍 ") : ""}${escapeHtml(l.shortName)}
+          ${l.isSearched ? "🔍 " : ""}${escapeHtml(l.shortName)}
         </button>
       `).join("");
 
@@ -3207,7 +3268,7 @@
           <span class="weather-icon-box">${getWeatherSvg(h.code, 22, h.precip, h.snow, false)}</span>
           <span class="hourly-temp ${h.temp > 0 ? "above-zero" : "below-zero"}">${formatTemp(h.temp)}</span>
           <div class="hourly-meta">
-            <span>💧 ${formatMm(h.precip ?? 0)}${formatPrecipProbHtml(h.precipProb)}</span>
+            <span>💧 ${formatMm(h.precip ?? 0)}</span>
             ${formatWindCompact(h.wind, h.gust, h.dir)}
           </div>
         </div>
@@ -3226,14 +3287,12 @@
         const daysHtml = daily.time.map((dateStr, i) => {
           const dateInfo = formatDateFi(dateStr, i);
           const precipNum = daily.precipitation_sum[i] ?? 0;
-          const precipProb = daily.precipitation_probability_max?.[i];
           const snowCm = daily.snowfall_sum?.[i] ?? 0;
           const maxTemp = daily.temperature_2m_max[i];
           const minTemp = daily.temperature_2m_min[i];
-          const probHtml = formatPrecipProbHtml(precipProb);
           const precipHtml = snowCm >= 0.5
-            ? `<span class="snow-tag">❄️ ${formatMm(precipNum)}${probHtml}</span>`
-            : `<span>💧 ${formatMm(precipNum)}${probHtml}</span>`;
+            ? `<span class="snow-tag">❄️ ${formatMm(precipNum)}</span>`
+            : `<span>💧 ${formatMm(precipNum)}</span>`;
 
           return `
             <div class="day-wrapper" data-day-index="${i}">
@@ -3293,7 +3352,7 @@
 
     async function fetchLocationWeather(loc) {
       const card = $(`card-${loc.key}`);
-      const params = `latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset&hourly=temperature_2m,weather_code,precipitation,precipitation_probability,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FHelsinki&forecast_days=10`;
+      const params = `latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset&hourly=temperature_2m,weather_code,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FHelsinki&forecast_days=10`;
       const baseUrl = `https://api.open-meteo.com/v1/forecast?${params}`;
 
       try {
@@ -3302,29 +3361,6 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
-
-        // Varmistus: jos MET Norway -malli palauttaa todennäköisyydet tyhjänä, täydennetään Open-Meteon perusmallista
-        const hasDailyProb = Array.isArray(data.daily?.precipitation_probability_max)
-          && data.daily.precipitation_probability_max.some((v) => typeof v === "number");
-        const hasHourlyProb = Array.isArray(data.hourly?.precipitation_probability)
-          && data.hourly.precipitation_probability.some((v) => typeof v === "number");
-
-        if (!hasDailyProb || !hasHourlyProb) {
-          try {
-            const probUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=precipitation_probability_max&hourly=precipitation_probability&timezone=Europe%2FHelsinki&forecast_days=10`;
-            const probRes = await fetch(probUrl, { cache: "no-store" });
-            if (probRes.ok) {
-              const probData = await probRes.json();
-              if (!hasDailyProb && Array.isArray(probData.daily?.precipitation_probability_max)) {
-                data.daily.precipitation_probability_max = probData.daily.precipitation_probability_max;
-              }
-              if (!hasHourlyProb && Array.isArray(probData.hourly?.precipitation_probability)) {
-                data.hourly.precipitation_probability = probData.hourly.precipitation_probability;
-              }
-            }
-          } catch {}
-        }
-
         state.weather[loc.key] = {
           daily: data.daily,
           current: data.current,
@@ -3426,20 +3462,47 @@
       const btn = $("radar-map-style-btn");
       if (btn) {
         const isTopo = radar.style === "topo";
-        btn.textContent = isTopo ? "⛰️" : "🗺️";
+        btn.innerHTML = isTopo ? RADAR_ICONS.mapTopo : RADAR_ICONS.mapOsm;
+        btn.classList.toggle("active", isTopo);
         btn.title = isTopo ? "Maastokartta aktiivinen (vaihda peruskarttaan)" : "Peruskartta aktiivinen (vaihda maastokarttaan)";
       }
       applyRadarBaseMapLayer();
     }
 
-    function toggleFmiRadarLayer() {
-      radar.layerMode = radar.layerMode === "rr" ? "dbz" : "rr";
-      const cfg = FMI_RADAR_LAYERS[radar.layerMode];
-      const btn = $("radar-layer-btn");
+    function toggleRadarExpand() {
+      const wrap = $("radar-map-wrap");
+      const btn = $("radar-expand-btn");
+      if (!wrap) return;
+      radar.expanded = !radar.expanded;
+      wrap.classList.toggle("expanded", radar.expanded);
+      if (btn) {
+        btn.innerHTML = radar.expanded ? RADAR_ICONS.compress : RADAR_ICONS.expand;
+        btn.classList.toggle("active", radar.expanded);
+        btn.title = radar.expanded ? "Pienennä tutkakarttaa" : "Laajenna tutkakarttaa";
+      }
+      setTimeout(() => radar.map?.invalidateSize(), 240);
+    }
+
+    function setFmiRadarLayer(mode) {
+      if (!FMI_RADAR_LAYERS[mode] || radar.layerMode === mode) return;
+      radar.layerMode = mode;
+      const cfg = FMI_RADAR_LAYERS[mode];
+
+      $("radar-mode-rr")?.classList.toggle("active", mode === "rr");
+      $("radar-mode-rr")?.setAttribute("aria-pressed", String(mode === "rr"));
+      $("radar-mode-dbz")?.classList.toggle("active", mode === "dbz");
+      $("radar-mode-dbz")?.setAttribute("aria-pressed", String(mode === "dbz"));
+
       const sub = $("radar-layer-subtitle");
-      if (btn) btn.textContent = cfg.btnLabel;
       if (sub) sub.textContent = cfg.subtitle;
-      loadRadarFrames();
+      const minEl = $("radar-legend-min");
+      const maxEl = $("radar-legend-max");
+      const barEl = $("radar-scale-bar");
+      if (minEl) minEl.textContent = cfg.legendMin;
+      if (maxEl) maxEl.textContent = cfg.legendMax;
+      if (barEl) barEl.classList.toggle("dbz", cfg.isDbz);
+
+      loadRadarFrames(radar.idx);
     }
 
     function updateRadarMarkers() {
@@ -3472,7 +3535,22 @@
       }
 
       if (!radar.map) {
-        radar.map = L.map("radar-map", { zoomControl: true, attributionControl: false }).setView([60.25, 24.38], 8);
+        radar.map = L.map("radar-map", {
+          zoomControl: true,
+          attributionControl: false,
+          scrollWheelZoom: false
+        }).setView([60.25, 24.38], 8);
+
+        // Salli hiiren rullazoomaus vasta karttaa klikattaessa, jotta sivun vieritys pysyy sujuvana
+        radar.map.on("focus click", () => radar.map.scrollWheelZoom.enable());
+        radar.map.on("mouseout", () => radar.map.scrollWheelZoom.disable());
+
+        const toolsEl = $("radar-map-tools");
+        if (toolsEl) {
+          L.DomEvent.disableClickPropagation(toolsEl);
+          L.DomEvent.disableScrollPropagation(toolsEl);
+        }
+
         applyRadarBaseMapLayer();
         updateRadarMarkers();
         recenterRadarMap();
@@ -3503,7 +3581,8 @@
       if (!radar.frameLayers[idx]) {
         const cfg = FMI_RADAR_LAYERS[radar.layerMode];
         const frame = radar.frames[idx];
-        radar.frameLayers[idx] = L.tileLayer.wms(FMI_WMS_URL, {
+        const entry = { loaded: false, layer: null };
+        entry.layer = L.tileLayer.wms(FMI_WMS_URL, {
           layers: cfg.layer,
           format: "image/png",
           transparent: true,
@@ -3512,28 +3591,62 @@
           tileSize: 512,
           opacity: 0,
           zIndex: 10 + idx
-        }).addTo(radar.map);
+        });
+        entry.layer.on("load", () => {
+          entry.loaded = true;
+          if (idx === radar.idx) updateRadarStatusPill();
+        });
+        entry.layer.addTo(radar.map);
+        radar.frameLayers[idx] = entry;
       }
       return radar.frameLayers[idx];
+    }
+
+    function formatRadarRelativeOffset(frameMs, latestMs) {
+      const diffMins = Math.round((latestMs - frameMs) / 60000);
+      if (diffMins <= 0) return "Tuorein";
+      if (diffMins < 60) return `-${diffMins} min`;
+      const h = Math.floor(diffMins / 60);
+      const m = diffMins % 60;
+      return m === 0 ? `-${h} h` : `-${h} h ${m} min`;
+    }
+
+    function updateRadarStatusPill() {
+      const frame = radar.frames[radar.idx];
+      const latest = radar.frames[radar.frames.length - 1];
+      const timeLabel = $("radar-time-label");
+      const dot = $("radar-live-dot");
+      if (!timeLabel || !frame || !latest) return;
+
+      const isLatest = radar.idx === radar.frames.length - 1;
+      const entry = radar.frameLayers[radar.idx];
+      const hhmm = formatTimeFi(frame.ms, true);
+      const rel = formatRadarRelativeOffset(frame.ms, latest.ms);
+      timeLabel.textContent = `Klo ${hhmm} · ${rel}`;
+
+      if (dot) {
+        dot.classList.remove("past", "loading");
+        if (entry && !entry.loaded) dot.classList.add("loading");
+        else if (!isLatest) dot.classList.add("past");
+      }
     }
 
     function setRadarFrame(idx) {
       if (!radar.map || radar.frames.length === 0) return;
       radar.idx = Math.max(0, Math.min(idx, radar.frames.length - 1));
       ensureRadarFrameLayer(radar.idx);
-      radar.frameLayers.forEach((layer, i) => {
-        if (layer) layer.setOpacity(i === radar.idx ? 0.78 : 0);
+      radar.frameLayers.forEach((entry, i) => {
+        if (entry?.layer) entry.layer.setOpacity(i === radar.idx ? 0.78 : 0);
       });
 
       const slider = $("radar-slider");
       if (slider) slider.value = String(radar.idx);
+      updateRadarStatusPill();
+    }
 
-      const frame = radar.frames[radar.idx];
-      const timeLabel = $("radar-time-label");
-      if (timeLabel && frame) {
-        const hhmm = formatTimeFi(frame.ms, true);
-        timeLabel.textContent = radar.idx === radar.frames.length - 1 ? `Klo ${hhmm} · Tuorein` : `Klo ${hhmm}`;
-      }
+    function onRadarSliderInput(idx) {
+      stopRadarAnimation();
+      setRadarFrame(idx);
     }
 
     function stepRadarFrame(delta) {
@@ -3550,30 +3663,51 @@
     }
 
     function stopRadarAnimation() {
+      radar.playing = false;
       if (radar.timer) {
-        clearInterval(radar.timer);
+        clearTimeout(radar.timer);
         radar.timer = null;
       }
       const playBtn = $("radar-play-btn");
       if (playBtn) {
-        playBtn.textContent = "▶";
+        playBtn.innerHTML = RADAR_ICONS.play;
         playBtn.classList.remove("playing");
+        playBtn.setAttribute("aria-label", "Toista animaatio");
       }
+    }
+
+    function scheduleNextRadarStep() {
+      if (!radar.playing || radar.frames.length < 2) return;
+      // Pysähdy tuoreimpaan kuvaan hieman pidemmäksi aikaa ennen uuden kierroksen alkua
+      const isLatest = radar.idx === radar.frames.length - 1;
+      const delay = isLatest ? 1450 : 580;
+      radar.timer = setTimeout(() => {
+        if (!radar.playing) return;
+        setRadarFrame((radar.idx + 1) % radar.frames.length);
+        scheduleNextRadarStep();
+      }, delay);
     }
 
     function toggleRadarPlayback() {
       if (radar.frames.length < 2) return;
-      if (radar.timer) return stopRadarAnimation();
+      if (radar.playing) return stopRadarAnimation();
 
       stopRadarPreload();
       for (let i = 0; i < radar.frames.length; i++) ensureRadarFrameLayer(i);
 
+      radar.playing = true;
       const playBtn = $("radar-play-btn");
       if (playBtn) {
-        playBtn.textContent = "⏸";
+        playBtn.innerHTML = RADAR_ICONS.pause;
         playBtn.classList.add("playing");
+        playBtn.setAttribute("aria-label", "Keskeytä animaatio");
       }
-      radar.timer = setInterval(() => setRadarFrame((radar.idx + 1) % radar.frames.length), 700);
+
+      // Jos ollaan jo viimeisessä kuvassa, aloita animaatio heti alusta (-2 h)
+      if (radar.idx === radar.frames.length - 1) {
+        setRadarFrame(0);
+      }
+      scheduleNextRadarStep();
     }
 
     async function resolveLatestFmiRadarMs(layerName) {
@@ -3599,7 +3733,6 @@
         }
       } catch {}
 
-      // Fallback: lähin täysi 5 min aikaleima 6 min käsittelyviiveellä
       const fiveMin = 5 * 60 * 1000;
       return Math.floor((Date.now() - 6 * 60 * 1000) / fiveMin) * fiveMin;
     }
@@ -3611,17 +3744,22 @@
         if (state.view !== "observations") return;
         ensureRadarFrameLayer(startIdx);
         scheduleRadarPreload(startIdx - 1);
-      }, 220);
+      }, 200);
     }
 
-    async function loadRadarFrames() {
+    async function loadRadarFrames(keepIdx = null) {
       if (!radar.map || typeof L === "undefined") return;
       const timeLabel = $("radar-time-label");
+      const dot = $("radar-live-dot");
       if (timeLabel) timeLabel.textContent = "Haetaan FMI-tutkaa...";
+      if (dot) {
+        dot.classList.remove("past");
+        dot.classList.add("loading");
+      }
 
       stopRadarAnimation();
       stopRadarPreload();
-      radar.frameLayers.forEach((layer) => layer && radar.map.hasLayer(layer) && radar.map.removeLayer(layer));
+      radar.frameLayers.forEach((entry) => entry?.layer && radar.map.hasLayer(entry.layer) && radar.map.removeLayer(entry.layer));
       radar.frameLayers = [];
 
       const cfg = FMI_RADAR_LAYERS[radar.layerMode];
@@ -3639,11 +3777,18 @@
       if (slider) {
         slider.min = "0";
         slider.max = String(count - 1);
-        slider.value = String(count - 1);
       }
 
-      setRadarFrame(count - 1);
-      scheduleRadarPreload(count - 2);
+      const tickStart = $("radar-tick-start");
+      const tickMid = $("radar-tick-mid");
+      const tickEnd = $("radar-tick-end");
+      if (tickStart) tickStart.textContent = formatTimeFi(radar.frames[0].ms, true);
+      if (tickMid) tickMid.textContent = formatTimeFi(radar.frames[Math.floor(count / 2)].ms, true);
+      if (tickEnd) tickEnd.textContent = formatTimeFi(radar.frames[count - 1].ms, true);
+
+      const initialIdx = typeof keepIdx === "number" && keepIdx >= 0 && keepIdx < count ? keepIdx : count - 1;
+      setRadarFrame(initialIdx);
+      scheduleRadarPreload(count - 1);
     }
 
     /* ================= FMI OBSERVATIONS ================= */
@@ -4399,7 +4544,7 @@
       $("obs-modal-loc-tabs").innerHTML = getAllLocations().map((l) => `
         <button class="hist-modal-tab ${l.key === locationKey ? "active" : ""}"
                 onclick="openObsHistoryModal('${l.key}', state.histMetric)">
-          ${l.isSearched ? (l.viaGps ? "📍 " : "🔍 ") : ""}${escapeHtml(l.shortName)}
+          ${l.isSearched ? "🔍 " : ""}${escapeHtml(l.shortName)}
         </button>
       `).join("");
 
