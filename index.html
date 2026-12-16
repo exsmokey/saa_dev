@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>10 päivän sääennuste – Katajanokka, Sammatti &amp; Haku</title>
-  <meta name="description" content="10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja suora sadetutka.">
+  <title>Sää Etelä-Haaga</title>
+  <meta name="description" content="10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja WMS-sadetutka.">
   <meta name="theme-color" content="#0284c7" id="meta-theme-color">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Sääennuste">
+  <meta name="apple-mobile-web-app-title" content="Sää Etelä-Haaga">
   <link rel="icon" type="image/svg+xml" id="app-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%230369a1'/%3E%3C/linearGradient%3E%3CradialGradient id='glow' cx='82' cy='42' r='48' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23fef08a' stop-opacity='0.45'/%3E%3Cstop offset='55%25' stop-color='%23fde047' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23fde047' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef9c3'/%3E%3Cstop offset='50%25' stop-color='%23fde047'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23bg)'/%3E%3Ccircle cx='82' cy='42' r='48' fill='url(%23glow)'/%3E%3Ccircle cx='82' cy='42' r='23' fill='url(%23sun)'/%3E%3Cpath d='M82 8v7M82 69v7M48 42h7M109 42h7M58 18l5 5M101 61l5 5M58 66l5-5M101 23l5-5' stroke='%23fef08a' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M34 88h52a17 17 0 0 0 1.9-33.9A24.5 24.5 0 0 0 40.8 49 20.2 20.2 0 0 0 34 88Z' fill='%23ffffff'/%3E%3Cpath d='M46 96l-4 11M62 96l-4 11M78 96l-4 11' stroke='%23bae6fd' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" id="apple-touch-icon">
   <link rel="manifest" id="app-manifest">
@@ -477,11 +477,11 @@
     }
 
     @media (max-width: 960px) {
-      .grid[data-mobile-view="katajanokka"] .loc-sammatti,
-      .grid[data-mobile-view="katajanokka"] .loc-search,
-      .grid[data-mobile-view="sammatti"] .loc-katajanokka,
+      .grid[data-mobile-view="etela-haaga"] .loc-sammatti,
+      .grid[data-mobile-view="etela-haaga"] .loc-search,
+      .grid[data-mobile-view="sammatti"] .loc-etela-haaga,
       .grid[data-mobile-view="sammatti"] .loc-search,
-      .grid[data-mobile-view="search"] .loc-katajanokka,
+      .grid[data-mobile-view="search"] .loc-etela-haaga,
       .grid[data-mobile-view="search"] .loc-sammatti {
         display: none;
       }
@@ -625,7 +625,7 @@
 
     .day-row {
       display: grid;
-      grid-template-columns: 1fr 1.7rem auto 5.2rem 0.75rem;
+      grid-template-columns: 1fr 1.65rem auto minmax(6.1rem, auto) 0.75rem;
       align-items: center;
       gap: 8px;
       padding: 9px 6px;
@@ -702,7 +702,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       line-height: 1.3;
@@ -712,6 +712,14 @@
     .details .snow-tag {
       color: var(--accent);
       font-weight: 600;
+    }
+
+    .precip-prob {
+      color: var(--text-secondary);
+      font-weight: 600;
+      opacity: 0.85;
+      margin-left: 2px;
+      font-size: 0.92em;
     }
 
     .wind-inline {
@@ -808,7 +816,7 @@
       justify-content: flex-end;
       align-items: center;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       white-space: nowrap;
     }
 
@@ -819,7 +827,7 @@
       text-align: center;
     }
 
-    /* ================= LOCATION SEARCH ================= */
+    /* ================= LOCATION SEARCH & GPS ================= */
     .search-empty-box {
       padding: 18px 8px 14px;
       display: flex;
@@ -883,6 +891,17 @@
 
     .search-loc-input:focus {
       border-color: var(--accent);
+    }
+
+    .geo-btn {
+      flex-shrink: 0;
+      padding: 7px 9px;
+      font-size: 0.86rem;
+    }
+
+    .geo-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
     }
 
     .quick-cities {
@@ -1594,12 +1613,13 @@
       .obs-metric-val { font-size: 0.94rem; }
       .radar-map-wrap { height: 265px; }
       .obs-fmi-card { padding: 13px 12px; }
-      .day-row { grid-template-columns: 1fr 1.45rem auto 4.5rem 0.7rem; gap: 4px; padding: 8px 2px; }
-      .temp-pair { gap: 3px; }
-      .temp-max { min-width: 2rem; font-size: 0.92rem; }
-      .temp-min { min-width: 1.9rem; font-size: 0.82rem; }
+      .day-row { grid-template-columns: 1fr 1.35rem auto auto 0.65rem; gap: 4px; padding: 8px 2px; }
+      .temp-pair { gap: 2px; }
+      .temp-max { min-width: 1.9rem; font-size: 0.9rem; }
+      .temp-min { min-width: 1.8rem; font-size: 0.8rem; }
+      .details { font-size: 0.7rem; }
       .hourly-panel { padding: 8px 4px; }
-      .hourly-meta { gap: 6px; font-size: 0.76rem; }
+      .hourly-meta { gap: 6px; font-size: 0.72rem; }
       .hist-modal { padding: 14px 12px; }
       .hist-modal-tab { padding: 5px 6px; font-size: 0.71rem; }
       .hist-stat-value { font-size: 0.9rem; }
@@ -1644,8 +1664,8 @@
             <path d="M46 96l-4 11M62 96l-4 11M78 96l-4 11" stroke="#bae6fd" stroke-width="4.5" stroke-linecap="round"/>
           </svg>
           <div class="title-block">
-            <h1 id="page-title">10 vrk sääennuste</h1>
-            <p class="subtitle" id="page-subtitle">Katajanokka &amp; Sammatti · MET Norway</p>
+            <h1 id="page-title">Sää Etelä-Haaga</h1>
+            <p class="subtitle" id="page-subtitle">Etelä-Haaga &amp; Sammatti · MET Norway</p>
           </div>
         </div>
         <div class="header-actions">
@@ -1663,7 +1683,7 @@
       <div class="badges-bar" id="location-badges">
         <div class="stat-badge coldest-badge" id="badge-min-temp" role="button" tabindex="0" title="Klikkaa avataksesi 10 päivän lämpötilaennusteen graafin">
           <div class="badge-top">
-            <span class="badge-label" id="badge-min-label">🌡️ Katajanokka</span>
+            <span class="badge-label" id="badge-min-label">🌡️ Etelä-Haaga</span>
             <span class="badge-graph-link" id="badge-temp-link">10 vrk ↗</span>
           </div>
           <div class="badge-split">
@@ -1682,7 +1702,7 @@
 
         <div class="stat-badge precip-badge" id="badge-max-rain" role="button" tabindex="0" title="Klikkaa avataksesi 10 päivän sade-ennusteen graafin">
           <div class="badge-top">
-            <span class="badge-label" id="badge-rain-label">💧 Katajanokka</span>
+            <span class="badge-label" id="badge-rain-label">💧 Etelä-Haaga</span>
             <span class="badge-graph-link" id="badge-rain-link">10 vrk ↗</span>
           </div>
           <div class="badge-split">
@@ -1702,18 +1722,18 @@
     </header>
 
     <nav class="location-tabs" aria-label="Paikkakuntavalinta">
-      <button class="tab-btn active" data-tab="katajanokka" onclick="selectLocationTab('katajanokka')"><span>Katajanokka</span></button>
+      <button class="tab-btn active" data-tab="etela-haaga" onclick="selectLocationTab('etela-haaga')"><span>Etelä-Haaga</span></button>
       <button class="tab-btn" data-tab="sammatti" onclick="selectLocationTab('sammatti')"><span>Sammatti</span></button>
       <button class="tab-btn" data-tab="search" id="tab-search" onclick="selectLocationTab('search')"><span>🔍 Hae</span></button>
     </nav>
 
     <!-- ENNUSTENÄKYMÄ -->
-    <main class="grid" id="weather-grid" data-mobile-view="katajanokka">
-      <section class="card loc-katajanokka selected-loc-card" id="card-katajanokka" onclick="selectLocationTab('katajanokka')">
+    <main class="grid" id="weather-grid" data-mobile-view="etela-haaga">
+      <section class="card loc-etela-haaga selected-loc-card" id="card-etela-haaga" onclick="selectLocationTab('etela-haaga')">
         <div class="card-header">
           <div>
-            <h2>Katajanokka, Helsinki</h2>
-            <p class="card-meta">60.167°N, 24.968°E</p>
+            <h2>Etelä-Haaga, Helsinki</h2>
+            <p class="card-meta">60.214°N, 24.892°E</p>
           </div>
         </div>
         <div class="status">Ladataan ennustetta...</div>
@@ -1741,11 +1761,11 @@
 
     <!-- SÄÄHAVAINNOT-NÄKYMÄ -->
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
-      <div class="grid" id="obs-grid" data-mobile-view="katajanokka">
-        <section class="card loc-katajanokka selected-loc-card" id="obs-card-katajanokka" onclick="selectLocationTab('katajanokka')">
+      <div class="grid" id="obs-grid" data-mobile-view="etela-haaga">
+        <section class="card loc-etela-haaga selected-loc-card" id="obs-card-etela-haaga" onclick="selectLocationTab('etela-haaga')">
           <div class="card-header">
             <div>
-              <h2>Katajanokka (Helsinki Kaisaniemi)</h2>
+              <h2>Etelä-Haaga (Helsinki Kumpula)</h2>
               <p class="card-meta">Ilmatieteen laitoksen havaintoasema</p>
             </div>
           </div>
@@ -1777,7 +1797,7 @@
           <div class="radar-header">
             <div class="radar-title-wrap">
               <h2>🌧️ Sadetutka</h2>
-              <p class="radar-subtitle">Saderintamien liike · viimeiset 2 h</p>
+              <p class="radar-subtitle">Ilmatieteen laitos (WMS) · viimeiset 2 h</p>
             </div>
             <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
           </div>
@@ -1801,7 +1821,7 @@
               <span class="radar-scale-bar" aria-hidden="true"></span>
               <span>Voimakas</span>
             </div>
-            <span>Kartta: OpenStreetMap · Tutka: <a href="https://www.rainviewer.com" target="_blank" rel="noopener noreferrer">RainViewer</a></span>
+            <span>Kartta: OpenStreetMap · Tutka: <a href="https://www.ilmatieteenlaitos.fi/avoin-data" target="_blank" rel="noopener noreferrer">Ilmatieteen laitos (WMS)</a></span>
           </div>
         </article>
 
@@ -1810,7 +1830,7 @@
     </section>
 
     <footer id="page-footer">
-      Sääennuste: MET Norway / Open-Meteo.com · Säähavainnot: Ilmatieteen laitos (avoin data) · Sadetutka: RainViewer
+      Sääennuste: MET Norway / Open-Meteo.com · Säähavainnot &amp; sadetutka: Ilmatieteen laitos (avoin data)
     </footer>
 
     <div class="forecast-install-bar" id="forecast-install-section">
@@ -1909,7 +1929,7 @@
           <path d="M46 96l-4 11M62 96l-4 11M78 96l-4 11" stroke="#bae6fd" stroke-width="4.5" stroke-linecap="round"/>
         </svg>
         <div>
-          <h3 id="install-modal-title">Lisää Sääennuste kotinäytölle</h3>
+          <h3 id="install-modal-title">Lisää Sää Etelä-Haaga kotinäytölle</h3>
           <p>Toimii omana sovelluksena ilman selaimen osoitepalkkia</p>
         </div>
       </div>
@@ -1928,6 +1948,10 @@
     "use strict";
 
     /* ================= CONFIG & STATE ================= */
+    const FMI_WMS_URL = "https://openwms.fmi.fi/geoserver/wms";
+    const FMI_WMS_CAPABILITIES_URL = "https://openwms.fmi.fi/geoserver/Radar/wms?service=WMS&version=1.3.0&request=GetCapabilities";
+    const FMI_RADAR_LAYER = "Radar:radar_finland_cappi_rate";
+
     const WEEKDAYS = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
     const WIND_DIRS = [
       "Pohjoistuulta", "Koillistuulta", "Itätuulta", "Kaakkoistuulta",
@@ -1948,19 +1972,19 @@
 
     const BASE_LOCATIONS = [
       {
-        key: "katajanokka",
-        name: "Katajanokka, Helsinki",
-        shortName: "Katajanokka",
-        stationTitle: "Katajanokka (Kaisaniemi)",
-        stationSub: "Kaisaniemi (~1 km)",
-        fmiQuery: "fmisid=100971",
-        fmiBackupQuery: "fmisid=101004",
-        fmiBackupName: "Kumpula",
-        fmiPageUrl: "https://www.ilmatieteenlaitos.fi/saa/helsinki/katajanokka",
-        fmiCardTitle: "Ilmatieteen laitos – Katajanokka",
+        key: "etela-haaga",
+        name: "Etelä-Haaga, Helsinki",
+        shortName: "Etelä-Haaga",
+        stationTitle: "Etelä-Haaga (Kumpula)",
+        stationSub: "Kumpula (~4,5 km)",
+        fmiQuery: "fmisid=101004",
+        fmiBackupQuery: "fmisid=100971",
+        fmiBackupName: "Kaisaniemi",
+        fmiPageUrl: "https://www.ilmatieteenlaitos.fi/saa/helsinki/etel%C3%A4-haaga",
+        fmiCardTitle: "Ilmatieteen laitos – Etelä-Haaga",
         fmiCardDesc: "Tarkempi paikallissää, FMI:n viralliset tutkakuvat ja säävaroitukset Helsingin alueelle.",
-        lat: 60.167,
-        lon: 24.968
+        lat: 60.214,
+        lon: 24.892
       },
       {
         key: "sammatti",
@@ -1983,12 +2007,12 @@
       searchedLoc: null,
       weather: {},
       obsHistory: {},
-      fcChartLocKey: "katajanokka",
+      fcChartLocKey: "etela-haaga",
       fcChartMetric: "temp",
-      histLocKey: "katajanokka",
+      histLocKey: "etela-haaga",
       histMetric: "rain",
       view: "forecast",
-      activeTab: "katajanokka",
+      activeTab: "etela-haaga",
       installPrompt: null,
       isStandalone: false
     };
@@ -2051,6 +2075,12 @@
       return `${formatDecimal(value, 1)} mm`;
     }
 
+    function formatPrecipProbInline(prob) {
+      if (typeof prob !== "number" || Number.isNaN(prob)) return "";
+      const pct = Math.max(0, Math.min(100, Math.round(prob)));
+      return `<span class="precip-prob" title="Sateen todennäköisyys ${pct} %">· ${pct}%</span>`;
+    }
+
     function slugifyFinnish(str) {
       return (str || "")
         .toLowerCase()
@@ -2070,12 +2100,13 @@
       return getAllLocations().find((l) => l.key === key) || BASE_LOCATIONS[0];
     }
 
-    function buildSearchedLocation(lat, lon, displayName, shortName, city) {
+    function buildSearchedLocation(lat, lon, displayName, shortName, city, isGps = false) {
       const slug = slugifyFinnish(city || shortName);
       const bbox = `${(lon - 0.35).toFixed(3)},${(lat - 0.25).toFixed(3)},${(lon + 0.35).toFixed(3)},${(lat + 0.25).toFixed(3)}`;
       return {
         key: "search",
         isSearched: true,
+        isGps: Boolean(isGps),
         name: displayName,
         shortName,
         stationTitle: `${shortName} (lähin asema)`,
@@ -2096,8 +2127,8 @@
       if (!el) return;
       const source = state.view === "observations" ? "FMI" : "MET Norway";
       el.textContent = state.searchedLoc
-        ? `Katajanokka, Sammatti & ${state.searchedLoc.shortName} · ${source}`
-        : `Katajanokka & Sammatti · ${state.view === "observations" ? "Ilmatieteen laitos" : "MET Norway"}`;
+        ? `Etelä-Haaga, Sammatti & ${state.searchedLoc.shortName} · ${source}`
+        : `Etelä-Haaga & Sammatti · ${state.view === "observations" ? "Ilmatieteen laitos" : "MET Norway"}`;
     }
 
     function stampUpdatedTime() {
@@ -2110,9 +2141,9 @@
       const manifestEl = $("app-manifest");
       if (!manifestEl) return;
       const manifest = {
-        name: "10 vrk sääennuste – Katajanokka & Sammatti",
-        short_name: "Sääennuste",
-        description: "10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja sadetutka.",
+        name: "Sää Etelä-Haaga",
+        short_name: "Sää Etelä-Haaga",
+        description: "10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja WMS-sadetutka.",
         start_url: window.location.href.split("#")[0],
         scope: "./",
         display: "standalone",
@@ -2204,7 +2235,7 @@
       $("install-modal").classList.add("hidden");
     }
 
-    /* ================= THEME, TABS & SEARCH ================= */
+    /* ================= THEME, TABS, SEARCH & GPS ================= */
     function syncMetaThemeColor() {
       const explicit = document.documentElement.getAttribute("data-theme");
       const isDark = explicit ? explicit === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -2234,6 +2265,7 @@
         <div class="search-inline-bar" onclick="event.stopPropagation()">
           <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
             <input type="text" class="search-loc-input" value="${escapeHtml(value)}" placeholder="Hae toista paikkakuntaa..." aria-label="Hae paikkakuntaa">
+            <button type="button" class="btn btn-icon geo-btn" onclick="locateUserPosition(this)" title="Käytä nykyistä GPS-sijaintia" aria-label="Paikanna nykyinen sijainti">📍</button>
             <button type="submit" class="btn btn-secondary">Hae</button>
           </form>
           <div class="search-feedback hidden"></div>
@@ -2246,15 +2278,16 @@
         <div class="card-header">
           <div>
             <h2>Hae paikkakuntaa</h2>
-            <p class="card-meta">Valitse kaupunki, kunta tai kylä</p>
+            <p class="card-meta">Valitse kaupunki, kunta tai käytä GPS-paikannusta</p>
           </div>
         </div>
         <div class="search-empty-box" onclick="event.stopPropagation()">
           <div class="search-empty-icon" aria-hidden="true">🔍</div>
           <div class="search-empty-title">Hae sääennuste ja havainnot</div>
-          <p class="search-empty-desc">Kirjoita paikkakunnan nimi nähdäksesi 10 päivän ennusteen, Ilmatieteen laitoksen säähavainnot sekä sijainnin sadetutkassa.</p>
+          <p class="search-empty-desc">Kirjoita paikkakunnan nimi tai paina 📍 paikantaaksesi nykyisen sijaintisi ennusteen, lähimmän FMI-aseman ja sadetutkan.</p>
           <form class="search-loc-form" onsubmit="event.preventDefault(); event.stopPropagation(); searchLocationByName(this.querySelector('input').value, this);">
             <input type="text" class="search-loc-input" placeholder="Esim. Tampere, Turku, Oulu..." aria-label="Paikkakunnan nimi">
+            <button type="button" class="btn btn-icon geo-btn" onclick="locateUserPosition(this)" title="Käytä nykyistä GPS-sijaintia" aria-label="Paikanna nykyinen sijainti">📍</button>
             <button type="submit" class="btn">Hae</button>
           </form>
           <div class="search-feedback hidden"></div>
@@ -2270,1908 +2303,3 @@
         if (el) el.innerHTML = html;
       });
     }
-
-    function renderObsFmiCard(tabKey) {
-      const container = $("obs-fmi-card-container");
-      if (!container) return;
-
-      const loc = tabKey === "search" && !state.searchedLoc
-        ? {
-            fmiPageUrl: "https://www.ilmatieteenlaitos.fi/paikallissaa",
-            fmiCardTitle: "Ilmatieteen laitos – Paikallissää",
-            fmiCardDesc: "Hae paikkakuntaa yltä tai avaa Ilmatieteen laitoksen koko Suomen sää- ja tutkapalvelu."
-          }
-        : getLocationByKey(tabKey);
-
-      container.innerHTML = `
-        <a class="card obs-fmi-card" href="${loc.fmiPageUrl}" target="_blank" rel="noopener noreferrer">
-          <div class="obs-fmi-top">
-            <div class="obs-fmi-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12l6.2-6.2"/>
-              </svg>
-            </div>
-            <div class="obs-fmi-text">
-              <div class="obs-fmi-title">${loc.fmiCardTitle}</div>
-              <div class="obs-fmi-desc">${loc.fmiCardDesc}</div>
-            </div>
-          </div>
-          <div class="obs-fmi-bottom">
-            <span class="obs-fmi-domain">ilmatieteenlaitos.fi</span>
-            <span class="obs-fmi-cta">Sää &amp; tutka ↗</span>
-          </div>
-        </a>
-      `;
-    }
-
-    function applyLocationSelectionUI(tabKey, persist = true) {
-      state.activeTab = tabKey;
-      $("weather-grid").setAttribute("data-mobile-view", tabKey);
-      $("obs-grid").setAttribute("data-mobile-view", tabKey);
-
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabKey);
-      });
-
-      ["katajanokka", "sammatti", "search"].forEach((key) => {
-        $(`card-${key}`)?.classList.toggle("selected-loc-card", key === tabKey);
-        $(`obs-card-${key}`)?.classList.toggle("selected-loc-card", key === tabKey);
-      });
-
-      updateGridColumnsLayout();
-      updateLocationBadges(tabKey);
-      renderObsFmiCard(tabKey);
-      if (persist) store.set("weather_mobile_tab", tabKey);
-    }
-
-    function selectLocationTab(tabKey) {
-      applyLocationSelectionUI(tabKey, true);
-      if (tabKey === "search" && !state.searchedLoc) {
-        renderEmptySearchCards();
-        setTimeout(() => {
-          const box = $(state.view === "observations" ? "obs-card-search" : "card-search");
-          box?.querySelector(".search-loc-input")?.focus();
-        }, 40);
-      }
-    }
-
-    function showSearchFeedback(msg) {
-      document.querySelectorAll(".search-feedback").forEach((el) => {
-        el.textContent = msg;
-        el.classList.toggle("hidden", !msg);
-      });
-    }
-
-    async function searchLocationByName(rawQuery, formEl = null) {
-      const query = (rawQuery || "").trim();
-      if (!query) return;
-
-      showSearchFeedback("");
-      const submitBtn = formEl?.querySelector("button[type='submit']");
-      const origText = submitBtn ? submitBtn.textContent : "Hae";
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "...";
-      }
-
-      try {
-        const res = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=fi&format=json`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error("Haku epäonnistui");
-        const data = await res.json();
-        const results = Array.isArray(data.results) ? data.results : [];
-
-        if (results.length === 0) {
-          showSearchFeedback(`Paikkakuntaa "${query}" ei löytynyt.`);
-          return;
-        }
-
-        const hit = results.find((r) => r.country_code === "FI") || results[0];
-        const displayName = hit.admin1 && hit.admin1.toLowerCase() !== hit.name.toLowerCase()
-          ? `${hit.name}, ${hit.admin1}`
-          : hit.country && hit.country_code !== "FI"
-            ? `${hit.name}, ${hit.country}`
-            : hit.name;
-
-        state.searchedLoc = buildSearchedLocation(hit.latitude, hit.longitude, displayName, hit.name, hit.name);
-        delete state.obsHistory.search;
-
-        store.set("weather_searched_location", JSON.stringify({
-          lat: hit.latitude,
-          lon: hit.longitude,
-          displayName,
-          shortName: hit.name,
-          city: hit.name
-        }));
-
-        const tabBtn = $("tab-search");
-        if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(hit.name)}</span>`;
-        updateSubtitle();
-        applyLocationSelectionUI("search", true);
-
-        await Promise.all([
-          fetchLocationWeather(state.searchedLoc),
-          fetchLocationObservations(state.searchedLoc)
-        ]);
-
-        renderAllCards();
-        updateLocationBadges("search");
-        renderObsFmiCard("search");
-        updateRadarMarkers();
-      } catch {
-        showSearchFeedback("Haku epäonnistui. Tarkista verkkoyhteys.");
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = origText;
-        }
-      }
-    }
-
-    function initSavedPreferences() {
-      const savedSearch = store.get("weather_searched_location");
-      if (savedSearch) {
-        try {
-          const p = JSON.parse(savedSearch);
-          if (p && typeof p.lat === "number" && typeof p.lon === "number") {
-            state.searchedLoc = buildSearchedLocation(
-              p.lat, p.lon, p.displayName || p.shortName || "Haettu kohde",
-              p.shortName || "Haettu", p.city || p.shortName || ""
-            );
-            const tabBtn = $("tab-search");
-            if (tabBtn) tabBtn.innerHTML = `<span>🔍 ${escapeHtml(state.searchedLoc.shortName)}</span>`;
-          }
-        } catch {}
-      }
-
-      if (!state.searchedLoc) renderEmptySearchCards();
-      const savedTab = store.get("weather_mobile_tab");
-      const initialTab = ["katajanokka", "sammatti", "search"].includes(savedTab) ? savedTab : "katajanokka";
-      applyLocationSelectionUI(initialTab, false);
-    }
-
-    /* ================= WEATHER ICONS & FORMATTING ================= */
-    function getPrecipIntensity(code, precipMm = null, snowCm = null, isDaily = false) {
-      let level = [55, 57, 65, 67, 75, 82, 86, 99].includes(code)
-        ? 3
-        : [53, 63, 66, 73, 81, 96].includes(code) ? 2 : 1;
-
-      if (precipMm !== null && precipMm !== undefined) {
-        if (isDaily) {
-          if (precipMm >= 10 || (snowCm ?? 0) >= 8) level = 3;
-          else if (precipMm >= 2.5 || (snowCm ?? 0) >= 2) level = Math.max(level, 2);
-        } else {
-          if (precipMm >= 2.5 || (snowCm ?? 0) >= 1.5) level = 3;
-          else if (precipMm >= 0.6 || (snowCm ?? 0) >= 0.4) level = Math.max(level, 2);
-        }
-      }
-      return level;
-    }
-
-    function renderSnowflakesSvg(level) {
-      const flake = (cx, cy, r = 1.85) => {
-        const d = r * 0.72;
-        return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d}l${d * 2} ${d * 2}M${cx + d} ${cy - d}l${-d * 2} ${d * 2}" stroke="#38bdf8" stroke-width="1.65"/>`;
-      };
-      if (level === 1) return flake(12, 18.6, 1.9);
-      if (level === 2) return flake(9.2, 18.6, 1.85) + flake(14.8, 18.6, 1.85);
-      return flake(7.2, 18.2, 1.75) + flake(12, 19.6, 1.85) + flake(16.8, 18.2, 1.75);
-    }
-
-    function renderRaindropsSvg(level) {
-      if (level === 1) return `<path d="M12.2 16.5l-0.9 3.2" stroke="#0284c7" stroke-width="2"/>`;
-      if (level === 2) return `<path d="M9.8 16.2l-0.9 3.4M14.6 16.2l-0.9 3.4" stroke="#0284c7" stroke-width="2"/>`;
-      return `<path d="M7.8 15.8l-1.1 4.2M12.1 15.8l-1.1 4.2M16.4 15.8l-1.1 4.2" stroke="#0284c7" stroke-width="2.3"/>`;
-    }
-
-    function getWeatherSvg(code, size = 26, precipMm = null, snowCm = null, isDaily = false) {
-      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
-      const cloudBase = `<path d="M7 14.5h9.5a3.8 3.8 0 0 0 .4-7.58A5.2 5.2 0 0 0 6.7 5.8 4.2 4.2 0 0 0 7 14.5Z" stroke="#64748b" fill="#94a3b8" fill-opacity="0.22"/>`;
-      const showerSunCloud = `<circle cx="7.4" cy="7.2" r="2.7" stroke="#f59e0b" fill="#fbbf24" fill-opacity="0.35"/><path d="M7.4 2.8V4M3.2 7.2H4.4M4.5 4.3l.8.8" stroke="#f59e0b" stroke-width="1.6"/><path d="M8.5 14.5h8.4a3.3 3.3 0 0 0 .35-6.58A4.6 4.6 0 0 0 8.2 7.1a3.7 3.7 0 0 0 .3 7.4Z" stroke="#64748b" fill="#94a3b8" fill-opacity="0.24"/>`;
-
-      let eff = code;
-      if ((code === 2 || code === 3) && precipMm !== null && precipMm >= (isDaily ? 0.5 : 0.2)) {
-        eff = (snowCm ?? 0) >= (isDaily ? 0.4 : 0.15) ? 71 : 61;
-      }
-
-      if (eff === 0) return `<svg ${s} stroke="#f59e0b"><circle cx="12" cy="12" r="4.6" fill="#fbbf24" fill-opacity="0.38"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-      if (eff === 1) return `<svg ${s}><circle cx="10" cy="10" r="4" stroke="#f59e0b" fill="#fbbf24" fill-opacity="0.35"/><path d="M10 3.2V4.7M4.7 10H3.2M6.2 6.2L5.1 5.1M13.8 6.2l1.1-1.1M6.2 13.8l-1.1 1.1" stroke="#f59e0b"/><path d="M11.6 19.5h6.4a2.5 2.5 0 0 0 .3-4.98A3.6 3.6 0 0 0 11.4 13.8a2.8 2.8 0 0 0 .2 5.7Z" stroke="#64748b" fill="#94a3b8" fill-opacity="0.26"/></svg>`;
-      if (eff === 2) return `<svg ${s}><circle cx="9.2" cy="9.2" r="3.4" stroke="#f59e0b" fill="#fbbf24" fill-opacity="0.35"/><path d="M9.2 3.4V4.8M4.4 9.2H3M5.9 5.9L4.8 4.8M12.5 5.9l1.1-1.1" stroke="#f59e0b"/><path d="M8.2 19h8.5a3.3 3.3 0 0 0 .4-6.58A4.8 4.8 0 0 0 7.5 11.2 3.8 3.8 0 0 0 8.2 19Z" stroke="#64748b" fill="#94a3b8" fill-opacity="0.26"/></svg>`;
-      if (eff === 3) return `<svg ${s} stroke="#64748b"><path d="M7.2 18.5h9.8a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 9.2 4.5 4.5 0 0 0 7.2 18.5Z" fill="#94a3b8" fill-opacity="0.3"/></svg>`;
-      if (eff === 45 || eff === 48) return `<svg ${s} stroke="#64748b"><path d="M4 9h16M3 13h18M5 17h14"/></svg>`;
-      if (eff >= 95) {
-        const hail = eff >= 96 ? `<circle cx="16.2" cy="18.2" r="1.1" fill="#38bdf8" stroke="none"/>` : "";
-        return `<svg ${s}><path d="M7 15.5h9.5a3.8 3.8 0 0 0 .4-7.58A5.2 5.2 0 0 0 6.7 6.8 4.2 4.2 0 0 0 7 15.5Z" stroke="#64748b" fill="#94a3b8" fill-opacity="0.28"/><path d="M12.5 12.2l-2.5 4.5h3L11 21" stroke="#f59e0b"/>${hail}</svg>`;
-      }
-
-      const level = getPrecipIntensity(eff, precipMm, snowCm, isDaily);
-      if (eff === 85 || eff === 86) return `<svg ${s}>${showerSunCloud}${renderSnowflakesSvg(level)}</svg>`;
-      if ((eff >= 71 && eff <= 77) || ((snowCm ?? 0) >= (isDaily ? 0.5 : 0.2) && (precipMm ?? 0) > 0)) {
-        return `<svg ${s}>${cloudBase}${renderSnowflakesSvg(level)}</svg>`;
-      }
-      if (eff >= 80 && eff <= 82) return `<svg ${s}>${showerSunCloud}${renderRaindropsSvg(level)}</svg>`;
-      return `<svg ${s}>${cloudBase}${renderRaindropsSvg(level)}</svg>`;
-    }
-
-    function getWeatherText(code, precipMm = null, snowCm = null, isDaily = false) {
-      const base = WEATHER_TEXTS[code] || "Vaihtelevaa";
-      if (precipMm !== null && precipMm > 0) {
-        const lvl = getPrecipIntensity(code, precipMm, snowCm, isDaily);
-        return `${base} (${lvl === 3 ? "voimakas" : lvl === 2 ? "kohtalainen" : "heikko"})`;
-      }
-      return base;
-    }
-
-    function getWindDirectionName(deg) {
-      if (typeof deg !== "number" || Number.isNaN(deg)) return "";
-      return WIND_DIRS[Math.round((deg % 360) / 45) % 8];
-    }
-
-    function getWindArrowSvg(deg, size = 13) {
-      if (typeof deg !== "number" || Number.isNaN(deg)) return "";
-      const rot = Math.round((deg + 180) % 360);
-      return `<span class="wind-arrow" title="${getWindDirectionName(deg)} (${Math.round(deg)}°)"><svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(${rot}deg);"><path d="M8 13V3"/><path d="M4.5 6.5L8 3l3.5 3.5"/></svg></span>`;
-    }
-
-    function formatWindCompact(speed, gust, dir) {
-      const s = Math.round(speed ?? 0);
-      const g = typeof gust === "number" ? Math.round(gust) : null;
-      const gustStr = g !== null && g >= s + 2 ? ` (${g})` : "";
-      const dirName = getWindDirectionName(dir);
-      const title = `${dirName ? dirName + " " : ""}${s} m/s${g !== null ? `, puuskissa ${g} m/s` : ""}`;
-      return `<span class="wind-inline" title="${title}">${getWindArrowSvg(dir, 12)}${s}${gustStr} m/s</span>`;
-    }
-
-    function formatSunInfo(sunriseIso, sunsetIso) {
-      if (!sunriseIso || !sunsetIso) return null;
-      const rise = sunriseIso.split("T")[1]?.slice(0, 5);
-      const set = sunsetIso.split("T")[1]?.slice(0, 5);
-      if (!rise || !set) return null;
-      const mins = Math.max(0, Math.round((new Date(sunsetIso) - new Date(sunriseIso)) / 60000));
-      return { rise, set, duration: `${Math.floor(mins / 60)} t ${mins % 60} min` };
-    }
-
-    function formatDateFi(dateStr, index) {
-      const d = new Date(`${dateStr}T12:00:00`);
-      const formatted = `${d.getDate()}.${d.getMonth() + 1}.`;
-      if (index === 0) return { label: "Tänään", sub: `${WEEKDAYS[d.getDay()]} ${formatted}`, short: formatted };
-      if (index === 1) return { label: "Huomenna", sub: `${WEEKDAYS[d.getDay()]} ${formatted}`, short: formatted };
-      return { label: WEEKDAYS[d.getDay()], sub: formatted, short: formatted };
-    }
-
-    function groupHourlyByDate(hourly) {
-      const grouped = {};
-      hourly.time.forEach((iso, i) => {
-        const [datePart, time] = iso.split("T");
-        (grouped[datePart] ||= []).push({
-          time,
-          temp: hourly.temperature_2m[i],
-          code: hourly.weather_code[i],
-          precip: hourly.precipitation[i],
-          snow: hourly.snowfall?.[i] ?? 0,
-          wind: hourly.wind_speed_10m[i],
-          gust: hourly.wind_gusts_10m?.[i] ?? null,
-          dir: hourly.wind_direction_10m?.[i] ?? null
-        });
-      });
-      return grouped;
-    }
-
-    /* ================= VIEWS & NAVIGATION ================= */
-    function toggleObservationsView() {
-      const toObs = state.view === "forecast";
-      state.view = toObs ? "observations" : "forecast";
-
-      $("weather-grid").classList.toggle("hidden", toObs);
-      $("location-badges").classList.toggle("hidden", toObs);
-      $("observations-section").classList.toggle("hidden", !toObs);
-      $("page-title").textContent = toObs ? "Säähavainnot & tutka" : "10 vrk sääennuste";
-      $("obs-toggle-btn").innerHTML = toObs ? "📅 Ennuste" : "📡 Havainnot";
-
-      updateInstallSectionVisibility();
-      updateSubtitle();
-
-      if (toObs) {
-        if (!state.searchedLoc) renderEmptySearchCards();
-        renderObsFmiCard(state.activeTab);
-        initRadarMapIfNeeded();
-        loadAllObservations();
-      } else {
-        stopRadarAnimation();
-      }
-    }
-
-    function refreshCurrentView() {
-      if (state.view === "observations") {
-        state.obsHistory = {};
-        loadAllObservations();
-        loadRadarFrames();
-      } else {
-        loadAllWeather();
-      }
-    }
-
-    function toggleDay(rowEl) {
-      const wrapper = rowEl.closest(".day-wrapper");
-      const isOpen = wrapper.classList.toggle("open");
-      rowEl.setAttribute("aria-expanded", String(isOpen));
-    }
-
-    function updateLocationBadges(locationKey) {
-      const minLabel = $("badge-min-label"), rainLabel = $("badge-rain-label");
-      const minVal = $("badge-min-val"), minSub = $("badge-min-sub");
-      const maxVal = $("badge-max-val"), maxSub = $("badge-max-sub");
-      const rainVal = $("badge-rain-val"), rainSub = $("badge-rain-sub");
-      const rainTotVal = $("badge-rain-total-val"), rainTotSub = $("badge-rain-total-sub");
-      const tempCard = $("badge-min-temp"), rainCard = $("badge-max-rain");
-
-      if (locationKey === "search" && !state.searchedLoc) {
-        minLabel.textContent = "🌡️ Hae paikkakunta";
-        rainLabel.textContent = "💧 Hae paikkakunta";
-        minVal.textContent = "--°";
-        minVal.className = "stat-val";
-        minSub.textContent = "Kirjoita kunta";
-        maxVal.textContent = "--°";
-        maxVal.className = "stat-val";
-        maxSub.textContent = "Kirjoita kunta";
-        rainVal.textContent = "-- mm";
-        rainVal.className = "stat-val";
-        rainSub.textContent = "Kirjoita kunta";
-        rainTotVal.textContent = "-- mm";
-        rainTotVal.className = "stat-val";
-        rainTotSub.textContent = "Kirjoita kunta";
-        tempCard.onclick = () => selectLocationTab("search");
-        rainCard.onclick = () => selectLocationTab("search");
-        return;
-      }
-
-      const loc = getLocationByKey(locationKey);
-      minLabel.textContent = `🌡️ ${loc.shortName}`;
-      rainLabel.textContent = `💧 ${loc.shortName}`;
-      tempCard.onclick = () => openForecastChartModal(loc.key, "temp");
-      rainCard.onclick = () => openForecastChartModal(loc.key, "rain");
-
-      const daily = state.weather[loc.key]?.daily;
-      if (!daily?.time) {
-        minVal.textContent = "--°";
-        minVal.className = "stat-val";
-        minSub.textContent = "Ladataan...";
-        maxVal.textContent = "--°";
-        maxVal.className = "stat-val";
-        maxSub.textContent = "Ladataan...";
-        rainVal.textContent = "-- mm";
-        rainVal.className = "stat-val";
-        rainSub.textContent = "Ladataan...";
-        rainTotVal.textContent = "-- mm";
-        rainTotVal.className = "stat-val";
-        rainTotSub.textContent = "Ladataan...";
-        return;
-      }
-
-      let minIdx = 0;
-      let maxIdx = 0;
-      daily.temperature_2m_min.forEach((t, i) => {
-        if (t < daily.temperature_2m_min[minIdx]) minIdx = i;
-      });
-      daily.temperature_2m_max.forEach((t, i) => {
-        if (t > daily.temperature_2m_max[maxIdx]) maxIdx = i;
-      });
-
-      const minTemp = daily.temperature_2m_min[minIdx];
-      const minDate = formatDateFi(daily.time[minIdx], minIdx);
-      minVal.textContent = formatTemp(minTemp);
-      minVal.className = `stat-val ${minTemp > 0 ? "above-zero" : "below-zero"}`;
-      minSub.textContent = minIdx <= 1 ? minDate.label : `${minDate.label} ${minDate.sub}`;
-
-      const maxTemp = daily.temperature_2m_max[maxIdx];
-      const maxDate = formatDateFi(daily.time[maxIdx], maxIdx);
-      maxVal.textContent = formatTemp(maxTemp);
-      maxVal.className = `stat-val ${maxTemp > 0 ? "above-zero" : "below-zero"}`;
-      maxSub.textContent = maxIdx <= 1 ? maxDate.label : `${maxDate.label} ${maxDate.sub}`;
-
-      let rainIdx = 0;
-      let rainTotal = 0;
-      let rainyDays = 0;
-      daily.precipitation_sum.forEach((p, i) => {
-        const val = p || 0;
-        rainTotal += val;
-        if (val >= 0.2) rainyDays += 1;
-        if (val > (daily.precipitation_sum[rainIdx] || 0)) rainIdx = i;
-      });
-
-      const maxPrecip = daily.precipitation_sum[rainIdx] || 0;
-      const rainDate = formatDateFi(daily.time[rainIdx], rainIdx);
-      rainVal.textContent = formatMm(maxPrecip);
-      rainVal.className = `stat-val ${maxPrecip > 0 ? "accent-val" : ""}`;
-      rainSub.textContent = maxPrecip > 0 ? (rainIdx <= 1 ? rainDate.label : `${rainDate.label} ${rainDate.sub}`) : "Poutajakso";
-
-      rainTotVal.textContent = formatMm(rainTotal);
-      rainTotVal.className = `stat-val ${rainTotal > 0 ? "accent-val" : ""}`;
-      rainTotSub.textContent = rainyDays > 0 ? `${rainyDays} sadepv` : "Ei sadetta";
-    }
-
-    /* ================= 10-DAY FORECAST CHART MODAL ================= */
-    function buildForecastChartModel(daily, metric) {
-      const W = 560, H = 205, padL = 44, padR = 16, padT = 18, padB = 28;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const baseY = padT + plotH;
-      const count = daily.time.length;
-      const getX = (i) => padL + (i / Math.max(count - 1, 1)) * plotW;
-
-      if (metric === "temp") {
-        const minObs = Math.min(...daily.temperature_2m_min);
-        const maxObs = Math.max(...daily.temperature_2m_max);
-        const yMin = Math.floor((minObs - 1) / 2) * 2;
-        const yMax = Math.ceil((maxObs + 1) / 2) * 2;
-        const span = Math.max(yMax - yMin, 4);
-        const getY = (val) => baseY - ((val - yMin) / span) * plotH;
-
-        const pts = daily.time.map((dateStr, idx) => {
-          const dInfo = formatDateFi(dateStr, idx);
-          const tMin = daily.temperature_2m_min[idx];
-          const tMax = daily.temperature_2m_max[idx];
-          const tMid = (tMin + tMax) / 2;
-          return {
-            idx,
-            shortLabel: dInfo.short,
-            fullLabel: idx <= 1 ? `${dInfo.label} (${dInfo.sub})` : `${dInfo.label} ${dInfo.sub}`,
-            tMin,
-            tMax,
-            x: getX(idx),
-            y: getY(tMax),
-            yMin: getY(tMin),
-            yMax: getY(tMax),
-            yMid: getY(tMid),
-            readout: `${idx <= 1 ? dInfo.label : `${dInfo.label} ${dInfo.sub}`}: Ylin <strong>${formatTemp(tMax)}</strong> / Alin <strong>${formatTemp(tMin)}</strong>`
-          };
-        });
-
-        const midVal = Math.round(((yMin + yMax) / 2) * 10) / 10;
-        const minTemp = Math.min(...daily.temperature_2m_min);
-        const maxTemp = Math.max(...daily.temperature_2m_max);
-
-        return {
-          W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-          zeroY: yMin < 0 && yMax > 0 ? getY(0) : null,
-          ticks: [yMin, midVal, yMax].map((v) => ({
-            y: getY(v),
-            label: `${Number.isInteger(v) ? v : formatDecimal(v, 1)}°`
-          })),
-          points: pts,
-          initPoint: pts[0],
-          rightSummary: `Vaihteluväli: ${formatTemp(minTemp)} … ${formatTemp(maxTemp)}`
-        };
-      }
-
-      const rawMax = Math.max(...daily.precipitation_sum.map((v) => v || 0), 0);
-      const yMax = rawMax <= 5 ? 5 : rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
-      const getY = (val) => baseY - (val / yMax) * plotH;
-      const total = daily.precipitation_sum.reduce((sum, v) => sum + (v || 0), 0);
-
-      const pts = daily.time.map((dateStr, idx) => {
-        const dInfo = formatDateFi(dateStr, idx);
-        const rain = daily.precipitation_sum[idx] ?? 0;
-        const snow = daily.snowfall_sum?.[idx] ?? 0;
-        const snowNote = snow >= 0.5 ? ` (❄️ ~${Math.round(snow)} cm lunta)` : "";
-        return {
-          idx,
-          shortLabel: dInfo.short,
-          fullLabel: idx <= 1 ? `${dInfo.label} (${dInfo.sub})` : `${dInfo.label} ${dInfo.sub}`,
-          rain,
-          snow,
-          x: getX(idx),
-          y: getY(rain),
-          readout: `${idx <= 1 ? dInfo.label : `${dInfo.label} ${dInfo.sub}`}: <strong>${formatMm(rain)}</strong>${snowNote}`
-        };
-      });
-
-      const peak = pts.reduce((best, p) => (p.rain >= best.rain ? p : best), pts[0]);
-      const initPt = peak.rain > 0 ? peak : pts[0];
-
-      return {
-        W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-        ticks: [0, yMax / 2, yMax].map((v) => ({
-          y: getY(v),
-          label: Number.isInteger(v) ? `${v} mm` : `${formatDecimal(v, 1)} mm`
-        })),
-        points: pts,
-        initPoint: initPt,
-        rightSummary: `10 vrk yht.: ${formatMm(total)}`
-      };
-    }
-
-    function renderForecastChartSvg(metric, model) {
-      const { W, H, padL, padR, padT, plotW, baseY, getX, ticks, points, initPoint, rightSummary, zeroY } = model;
-
-      const gridSvg = ticks.map((t, idx) => `
-        <line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1" ${idx > 0 ? 'stroke-dasharray="3,3"' : ""}/>
-        <text x="${padL - 6}" y="${(t.y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${t.label}</text>
-      `).join("");
-
-      const zeroLineSvg = typeof zeroY === "number"
-        ? `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3,2" opacity="0.7"/>`
-        : "";
-
-      const xLabelsSvg = points.map((p, i) =>
-        `<text x="${getX(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${p.shortLabel}</text>`
-      ).join("");
-
-      let seriesSvg = "";
-      if (metric === "rain") {
-        const barW = Math.max(14, Math.min(26, (plotW / points.length) * 0.56));
-        seriesSvg = points.map((p) => {
-          const bh = p.rain > 0 ? Math.max(4, baseY - p.y) : 2;
-          const labelSvg = p.rain >= 0.1
-            ? `<text x="${p.x.toFixed(1)}" y="${Math.max(padT + 9, baseY - bh - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-secondary)">${formatDecimal(p.rain, 1)}</text>`
-            : "";
-          return `
-            <rect x="${(p.x - barW / 2).toFixed(1)}" y="${(baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>
-            ${labelSvg}
-          `;
-        }).join("");
-      } else {
-        const areaPath = `M ${points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" L ")} L ${[...points].reverse().map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" L ")} Z`;
-        const maxLine = points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" ");
-        const minLine = points.map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" ");
-        const dotsSvg = points.map((p) => `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.yMax.toFixed(1)}" r="3.4" fill="${p.tMax > 0 ? "var(--warm)" : "var(--cold)"}"/>
-          <circle cx="${p.x.toFixed(1)}" cy="${p.yMin.toFixed(1)}" r="3" fill="${p.tMin > 0 ? "var(--warm)" : "var(--cold)"}" opacity="0.85"/>
-        `).join("");
-
-        seriesSvg = `
-          <path d="${areaPath}" fill="var(--accent)" opacity="0.16"/>
-          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${maxLine}"/>
-          <polyline fill="none" stroke="var(--muted)" stroke-width="1.9" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round" points="${minLine}"/>
-          ${dotsSvg}
-        `;
-      }
-
-      return `
-        <div class="hist-chart-card">
-          <div class="hist-chart-readout" id="fc-chart-readout">
-            <span>${initPoint.readout}</span>
-            <span>${rightSummary}</span>
-          </div>
-          <svg id="fc-history-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="10 päivän ennustegraafi">
-            ${gridSvg}${zeroLineSvg}${seriesSvg}${xLabelsSvg}
-            <line id="fc-hover-line" x1="${initPoint.x.toFixed(1)}" y1="${padT}" x2="${initPoint.x.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3,2" opacity="0.8"/>
-            <circle id="fc-hover-dot" cx="${initPoint.x.toFixed(1)}" cy="${initPoint.y.toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--card-bg)" stroke-width="2"/>
-          </svg>
-        </div>
-      `;
-    }
-
-    function attachForecastChartInteractions(model) {
-      const svg = $("fc-history-svg"), readout = $("fc-chart-readout");
-      const line = $("fc-hover-line"), dot = $("fc-hover-dot");
-      if (!svg || !readout || !line || !dot || !model) return;
-
-      const onPointer = (e) => {
-        const rect = svg.getBoundingClientRect();
-        if (!rect.width) return;
-        const svgX = ((e.clientX - rect.left) / rect.width) * model.W;
-        const nearest = model.points.reduce((best, p) => (Math.abs(p.x - svgX) < Math.abs(best.x - svgX) ? p : best), model.points[0]);
-
-        const cx = nearest.x.toFixed(1), cy = nearest.y.toFixed(1);
-        line.setAttribute("x1", cx);
-        line.setAttribute("x2", cx);
-        dot.setAttribute("cx", cx);
-        dot.setAttribute("cy", cy);
-        readout.innerHTML = `<span>${nearest.readout}</span><span>${model.rightSummary}</span>`;
-      };
-
-      svg.addEventListener("pointermove", onPointer);
-      svg.addEventListener("pointerdown", onPointer);
-    }
-
-    function buildForecastStatsGridHtml(daily, metric) {
-      const cards = (items) => `<div class="hist-stats-grid">${items.map(([label, val, sub]) => `
-        <div class="hist-stat-card">
-          <span class="hist-stat-label">${label}</span>
-          <span class="hist-stat-value">${val}</span>
-          <span class="hist-stat-sub">${sub}</span>
-        </div>`).join("")}</div>`;
-
-      if (metric === "temp") {
-        let minIdx = 0;
-        let maxIdx = 0;
-        let sumMid = 0;
-        daily.temperature_2m_min.forEach((t, i) => {
-          if (t < daily.temperature_2m_min[minIdx]) minIdx = i;
-          if (daily.temperature_2m_max[i] > daily.temperature_2m_max[maxIdx]) maxIdx = i;
-          sumMid += (t + daily.temperature_2m_max[i]) / 2;
-        });
-
-        const minT = daily.temperature_2m_min[minIdx];
-        const maxT = daily.temperature_2m_max[maxIdx];
-        const avgT = Math.round((sumMid / daily.time.length) * 10) / 10;
-        const minD = formatDateFi(daily.time[minIdx], minIdx);
-        const maxD = formatDateFi(daily.time[maxIdx], maxIdx);
-
-        return cards([
-          ["Alin (10 vrk)", formatTemp(minT), minIdx <= 1 ? minD.label : `${minD.label} ${minD.sub}`],
-          ["Ylin (10 vrk)", formatTemp(maxT), maxIdx <= 1 ? maxD.label : `${maxD.label} ${maxD.sub}`],
-          ["Keskiarvo", formatTempExact(avgT), "10 vrk päiväkeskiarvo"]
-        ]);
-      }
-
-      let rainIdx = 0;
-      let total = 0;
-      let rainyDays = 0;
-      daily.precipitation_sum.forEach((p, i) => {
-        const val = p || 0;
-        total += val;
-        if (val >= 0.2) rainyDays += 1;
-        if (val > (daily.precipitation_sum[rainIdx] || 0)) rainIdx = i;
-      });
-
-      const peakVal = daily.precipitation_sum[rainIdx] || 0;
-      const peakD = formatDateFi(daily.time[rainIdx], rainIdx);
-
-      return cards([
-        ["10 vrk yhteensä", formatMm(total), "Koko jakson kertymä"],
-        ["Sateisin päivä", formatMm(peakVal), peakVal > 0 ? (rainIdx <= 1 ? peakD.label : `${peakD.label} ${peakD.sub}`) : "Ei sadetta"],
-        ["Sadepäivät", `${rainyDays} pv`, "≥ 0,2 mm sadetta"]
-      ]);
-    }
-
-    function openForecastChartModal(locationKey, metric = "temp") {
-      if (locationKey === "search" && !state.searchedLoc) {
-        selectLocationTab("search");
-        return;
-      }
-
-      state.fcChartLocKey = locationKey;
-      state.fcChartMetric = metric;
-
-      const loc = getLocationByKey(locationKey);
-      const titles = {
-        temp: [`🌡️ Lämpötilaennuste – ${loc.shortName} (10 vrk)`, `${loc.name} · vuorokauden ylin ja alin lämpötila (°C)`],
-        rain: [`💧 Sade-ennuste – ${loc.shortName} (10 vrk)`, `${loc.name} · vuorokauden sadekertymä (mm)`]
-      };
-
-      const [title, sub] = titles[metric] || titles.temp;
-      $("fc-modal-title").textContent = title;
-      $("fc-modal-sub").textContent = sub;
-
-      document.querySelectorAll("#fc-modal-metric-tabs .hist-modal-tab").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-metric") === metric);
-      });
-
-      $("fc-modal-loc-tabs").innerHTML = getAllLocations().map((l) => `
-        <button class="hist-modal-tab ${l.key === locationKey ? "active" : ""}"
-                onclick="openForecastChartModal('${l.key}', state.fcChartMetric)">
-          ${l.isSearched ? "🔍 " : ""}${escapeHtml(l.shortName)}
-        </button>
-      `).join("");
-
-      const bodyEl = $("fc-modal-body");
-      const daily = state.weather[loc.key]?.daily;
-      $("forecast-chart-modal").classList.remove("hidden");
-
-      if (!daily?.time) {
-        bodyEl.innerHTML = `<div class="status">Ladataan ennustetietoja...</div>`;
-        return;
-      }
-
-      const model = buildForecastChartModel(daily, metric);
-      bodyEl.innerHTML = buildForecastStatsGridHtml(daily, metric) + renderForecastChartSvg(metric, model);
-      attachForecastChartInteractions(model);
-    }
-
-    function closeForecastChartModal() {
-      $("forecast-chart-modal").classList.add("hidden");
-    }
-
-    /* ================= CHARTS & FORECAST RENDERING ================= */
-    function renderSvgTempPrecipChart(pointsData, captionTitle) {
-      if (!pointsData || pointsData.length < 2) return "";
-
-      const W = 500, H = 110, padL = 26, padR = 22, padT = 22, padB = 24;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const temps = pointsData.map((h) => h.temp);
-      const minT = Math.min(...temps), maxT = Math.max(...temps);
-      const spanT = Math.max(maxT - minT, 2);
-      const maxP = Math.max(...pointsData.map((h) => h.precip || 0), 1);
-
-      const getX = (i) => padL + (i / (pointsData.length - 1)) * plotW;
-      const getY = (t) => padT + plotH - ((t - minT) / spanT) * plotH;
-      const barW = Math.max(4, Math.min(14, (plotW / pointsData.length) * 0.55));
-      const step = pointsData.length > 14 ? 3 : pointsData.length > 7 ? 2 : 1;
-
-      const barsSvg = pointsData.map((h, i) => {
-        if ((h.precip || 0) <= 0) return "";
-        const bh = Math.max(3, (h.precip / maxP) * (plotH * 0.65));
-        return `<rect x="${(getX(i) - barW / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="var(--accent)" opacity="0.28"/>`;
-      }).join("");
-
-      const zeroLineSvg = (minT < 0 && maxT > 0)
-        ? `<line x1="${padL}" y1="${getY(0).toFixed(1)}" x2="${W - padR}" y2="${getY(0).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3,3" stroke-width="1" opacity="0.5"/>`
-        : "";
-
-      const points = pointsData.map((h, i) => `${getX(i).toFixed(1)},${getY(h.temp).toFixed(1)}`).join(" ");
-
-      let dotsSvg = "", labelsSvg = "";
-      pointsData.forEach((h, i) => {
-        if (i % step !== 0 && i !== pointsData.length - 1) return;
-        const cx = getX(i).toFixed(1), cy = getY(h.temp).toFixed(1);
-        dotsSvg += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="${h.temp > 0 ? "var(--warm)" : "var(--cold)"}"/>`;
-        labelsSvg += `<text x="${cx}" y="${(getY(h.temp) - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">${Math.round(h.temp)}°</text>`;
-        labelsSvg += `<text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--muted)">${h.label}</text>`;
-      });
-
-      return `
-        <div class="chart-box">
-          <div class="chart-caption">
-            <span>${captionTitle}</span>
-            <span>${formatTemp(minT)} … ${formatTemp(maxT)}</span>
-          </div>
-          <svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--chart-grid)" stroke-width="1"/>
-            ${zeroLineSvg}${barsSvg}
-            <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${points}"/>
-            ${dotsSvg}${labelsSvg}
-          </svg>
-        </div>
-      `;
-    }
-
-    function renderHourlyRows(hours, isToday) {
-      const currentHour = new Date().getHours();
-      const visible = isToday ? hours.filter((h) => parseInt(h.time.split(":")[0], 10) >= currentHour) : hours;
-      if (visible.length === 0) return `<div class="hourly-empty">Ei jäljellä olevia tunteja tälle päivälle.</div>`;
-
-      const chartHtml = renderSvgTempPrecipChart(
-        visible.map((h) => ({ temp: h.temp, precip: h.precip, label: h.time.slice(0, 2) })),
-        "Lämpötila (°C) & sade (mm)"
-      );
-
-      const rowsHtml = visible.map((h) => `
-        <div class="hourly-row" title="${getWeatherText(h.code, h.precip, h.snow, false)}">
-          <span class="hourly-time">${h.time}</span>
-          <span class="weather-icon-box">${getWeatherSvg(h.code, 22, h.precip, h.snow, false)}</span>
-          <span class="hourly-temp ${h.temp > 0 ? "above-zero" : "below-zero"}">${formatTemp(h.temp)}</span>
-          <div class="hourly-meta">
-            <span>💧 ${formatMm(h.precip ?? 0)}</span>
-            ${formatWindCompact(h.wind, h.gust, h.dir)}
-          </div>
-        </div>
-      `).join("");
-
-      return chartHtml + rowsHtml;
-    }
-
-    function renderAllCards() {
-      getAllLocations().forEach((loc) => {
-        const payload = state.weather[loc.key];
-        const card = $(`card-${loc.key}`);
-        if (!payload || !card) return;
-
-        const { daily, hourlyByDate, current } = payload;
-        const daysHtml = daily.time.map((dateStr, i) => {
-          const dateInfo = formatDateFi(dateStr, i);
-          const precipNum = daily.precipitation_sum[i] ?? 0;
-          const snowCm = daily.snowfall_sum?.[i] ?? 0;
-          const maxTemp = daily.temperature_2m_max[i];
-          const minTemp = daily.temperature_2m_min[i];
-          const precipHtml = snowCm >= 0.5
-            ? `<span class="snow-tag">❄️ ${formatMm(precipNum)}</span>`
-            : `<span>💧 ${formatMm(precipNum)}</span>`;
-
-          return `
-            <div class="day-wrapper" data-day-index="${i}">
-              <div class="day-row" onclick="toggleDay(this)" role="button" tabindex="0" aria-expanded="false" title="${getWeatherText(daily.weather_code[i], precipNum, snowCm, true)}">
-                <div>
-                  <span class="day-name">${dateInfo.label}</span>
-                  <span class="day-date">${dateInfo.sub}</span>
-                </div>
-                <div class="weather-icon-box">${getWeatherSvg(daily.weather_code[i], 26, precipNum, snowCm, true)}</div>
-                <div class="temp-pair" title="Ylin ${formatTemp(maxTemp)} / alin ${formatTemp(minTemp)}">
-                  <span class="temp-max ${maxTemp > 0 ? "above-zero" : "below-zero"}">${formatTemp(maxTemp)}</span>
-                  <span class="temp-sep">/</span>
-                  <span class="temp-min">${formatTemp(minTemp)}</span>
-                </div>
-                <div class="details">
-                  ${precipHtml}
-                  ${formatWindCompact(daily.wind_speed_10m_max[i], daily.wind_gusts_10m_max?.[i], daily.wind_direction_10m_dominant?.[i])}
-                </div>
-                <span class="chevron">▼</span>
-              </div>
-              <div class="hourly-panel">${renderHourlyRows(hourlyByDate[dateStr] || [], i === 0)}</div>
-            </div>
-          `;
-        }).join("");
-
-        const hasNow = typeof current?.temperature_2m === "number";
-        const nowBadgeHtml = hasNow ? `
-          <div class="card-now" title="Lämpötila ja tuuli nyt">
-            ${getWeatherSvg(current.weather_code ?? daily.weather_code[0], 25)}
-            <div>
-              <span class="now-temp">${formatTemp(current.temperature_2m)}</span>
-              <span class="now-sub">${typeof current.wind_speed_10m === "number"
-                ? formatWindCompact(current.wind_speed_10m, current.wind_gusts_10m, current.wind_direction_10m)
-                : "<span>Nyt</span>"}</span>
-            </div>
-          </div>
-        ` : "";
-
-        const sun = formatSunInfo(daily.sunrise?.[0], daily.sunset?.[0]);
-        const metaHtml = sun
-          ? `<span class="sun-pill" title="Päivän pituus tänään ${sun.duration}">☀️ ${sun.rise}–${sun.set} (${sun.duration})</span>`
-          : `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`;
-
-        card.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>${escapeHtml(loc.name)}</h2>
-              <div class="card-meta">${metaHtml}</div>
-            </div>
-            ${nowBadgeHtml}
-          </div>
-          ${loc.isSearched ? buildInlineSearchBarHtml(loc.shortName) : ""}
-          <div class="forecast-list">${daysHtml}</div>
-        `;
-      });
-    }
-
-    async function fetchLocationWeather(loc) {
-      const card = $(`card-${loc.key}`);
-      const params = `latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset&hourly=temperature_2m,weather_code,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FHelsinki&forecast_days=10`;
-      const baseUrl = `https://api.open-meteo.com/v1/forecast?${params}`;
-
-      try {
-        let res = await fetch(`${baseUrl}&models=metno_seamless`, { cache: "no-store" });
-        if (!res.ok) res = await fetch(baseUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
-        state.weather[loc.key] = {
-          daily: data.daily,
-          current: data.current,
-          hourlyByDate: groupHourlyByDate(data.hourly)
-        };
-        if (loc.key === state.activeTab) updateLocationBadges(state.activeTab);
-      } catch (err) {
-        if (card) {
-          card.innerHTML = `
-            <div class="card-header">
-              <div>
-                <h2>${escapeHtml(loc.name)}</h2>
-                <p class="card-meta">${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</p>
-              </div>
-            </div>
-            ${loc.isSearched ? buildInlineSearchBarHtml(loc.shortName) : ""}
-            <div class="status error">Säätietojen haku epäonnistui (${err.message}). Yritä päivittää hetken kuluttua.</div>
-          `;
-        }
-      }
-    }
-
-    async function loadWeatherWarnings() {
-      const container = $("warnings-container");
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        const res = await fetch("https://alerts.fmi.fi/cap/feed/rss_fi-FI.rss", { signal: controller.signal, cache: "no-store" });
-        clearTimeout(timer);
-        if (!res.ok) return;
-
-        const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
-        const searchedCity = (state.searchedLoc?.shortName || "").toLowerCase();
-        const keywords = ["uusimaa", "helsinki", "lohja", "sammatti", "suomenlahti", ...(searchedCity ? [searchedCity] : [])];
-
-        const relevant = Array.from(xml.querySelectorAll("item")).filter((item) => {
-          const text = (item.textContent || "").toLowerCase();
-          return keywords.some((kw) => text.includes(kw));
-        });
-
-        if (relevant.length === 0) {
-          container.classList.add("hidden");
-          return;
-        }
-
-        const firstTitle = relevant[0].querySelector("title")?.textContent?.trim() || "Säävaroitus Uudellamaalla";
-        const extra = relevant.length > 1 ? ` (+${relevant.length - 1} muuta)` : "";
-        container.innerHTML = `
-          <div class="warning-banner" role="status">
-            <span>⚠️ <strong>${escapeHtml(firstTitle)}</strong>${extra}</span>
-            <a href="https://www.ilmatieteenlaitos.fi/varoitukset" target="_blank" rel="noopener noreferrer">Varoitukset ↗</a>
-          </div>
-        `;
-        container.classList.remove("hidden");
-      } catch {
-        container.classList.add("hidden");
-      }
-    }
-
-    async function loadAllWeather() {
-      const btn = $("refresh-btn");
-      btn.disabled = true;
-      btn.classList.add("spinning");
-      state.weather = {};
-      if (state.view === "forecast") updateSubtitle();
-
-      await Promise.all([...getAllLocations().map(fetchLocationWeather), loadWeatherWarnings()]);
-
-      if (Object.keys(state.weather).length > 0) {
-        renderAllCards();
-        updateLocationBadges(state.activeTab);
-        if (!$("forecast-chart-modal").classList.contains("hidden")) {
-          openForecastChartModal(state.fcChartLocKey, state.fcChartMetric);
-        }
-      }
-
-      stampUpdatedTime();
-      btn.disabled = false;
-      btn.classList.remove("spinning");
-    }
-
-    /* ================= EMBEDDED WEATHER RADAR ================= */
-    function applyRadarBaseMapLayer() {
-      if (!radar.map || typeof L === "undefined") return;
-      if (radar.baseLayer) radar.map.removeLayer(radar.baseLayer);
-
-      const isTopo = radar.style === "topo";
-      radar.baseLayer = L.tileLayer(
-        isTopo ? "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" : "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        isTopo
-          ? { subdomains: "abc", maxZoom: 14, className: "radar-base-tiles", attribution: "&copy; OpenStreetMap &copy; OpenTopoMap" }
-          : { maxZoom: 15, className: "radar-base-tiles auto-dark", attribution: "&copy; OpenStreetMap" }
-      ).addTo(radar.map);
-      radar.baseLayer.bringToBack();
-    }
-
-    function cycleRadarBaseStyle() {
-      radar.style = radar.style === "osm" ? "topo" : "osm";
-      const btn = $("radar-map-style-btn");
-      if (btn) {
-        const isTopo = radar.style === "topo";
-        btn.textContent = isTopo ? "⛰️" : "🗺️";
-        btn.title = isTopo ? "Maastokartta aktiivinen (vaihda peruskarttaan)" : "Peruskartta aktiivinen (vaihda maastokarttaan)";
-      }
-      applyRadarBaseMapLayer();
-    }
-
-    function updateRadarMarkers() {
-      if (!radar.map || typeof L === "undefined") return;
-      if (radar.markersLayer) radar.map.removeLayer(radar.markersLayer);
-      radar.markersLayer = L.layerGroup().addTo(radar.map);
-
-      getAllLocations().forEach((loc) => {
-        const icon = L.divIcon({
-          className: "",
-          html: `<div class="radar-marker"><span class="radar-dot"></span><span class="radar-label">${escapeHtml(loc.shortName)}</span></div>`,
-          iconSize: [0, 0]
-        });
-        L.marker([loc.lat, loc.lon], { icon, interactive: false }).addTo(radar.markersLayer);
-      });
-    }
-
-    function recenterRadarMap() {
-      if (!radar.map || typeof L === "undefined") return;
-      const bounds = L.latLngBounds(getAllLocations().map((l) => [l.lat, l.lon]));
-      radar.map.fitBounds(bounds.pad(0.45), { maxZoom: 9 });
-    }
-
-    function initRadarMapIfNeeded() {
-      const mapEl = $("radar-map");
-      if (!mapEl) return;
-      if (typeof L === "undefined") {
-        mapEl.innerHTML = `<div class="status">Karttakirjastoa ei voitu ladata. Avaa tutka Ilmatieteen laitoksen kortista.</div>`;
-        return;
-      }
-
-      if (!radar.map) {
-        radar.map = L.map("radar-map", { zoomControl: true, attributionControl: false }).setView([60.25, 24.38], 8);
-        applyRadarBaseMapLayer();
-        updateRadarMarkers();
-        recenterRadarMap();
-        loadRadarFrames();
-
-        if (typeof ResizeObserver !== "undefined" && !radar.resizeObserver) {
-          radar.resizeObserver = new ResizeObserver(() => {
-            if (radar.map && state.view === "observations") radar.map.invalidateSize();
-          });
-          radar.resizeObserver.observe(mapEl);
-        }
-
-        setTimeout(() => {
-          radar.map?.invalidateSize();
-          recenterRadarMap();
-        }, 120);
-      } else {
-        setTimeout(() => {
-          radar.map.invalidateSize();
-          updateRadarMarkers();
-        }, 80);
-        if (radar.frames.length === 0) loadRadarFrames();
-      }
-    }
-
-    function setRadarFrame(idx) {
-      if (!radar.map || radar.frames.length === 0) return;
-      radar.idx = Math.max(0, Math.min(idx, radar.frames.length - 1));
-      radar.frameLayers.forEach((layer, i) => layer.setOpacity(i === radar.idx ? 0.72 : 0));
-
-      const slider = $("radar-slider");
-      if (slider) slider.value = String(radar.idx);
-
-      const frame = radar.frames[radar.idx];
-      const timeLabel = $("radar-time-label");
-      if (timeLabel && frame) {
-        const hhmm = formatTimeFi(frame.time * 1000, true);
-        timeLabel.textContent = radar.idx === radar.frames.length - 1 ? `Klo ${hhmm} · Tuorein` : `Klo ${hhmm}`;
-      }
-    }
-
-    function stepRadarFrame(delta) {
-      if (radar.frames.length === 0) return;
-      stopRadarAnimation();
-      setRadarFrame((radar.idx + delta + radar.frames.length) % radar.frames.length);
-    }
-
-    function stopRadarAnimation() {
-      if (radar.timer) {
-        clearInterval(radar.timer);
-        radar.timer = null;
-      }
-      const playBtn = $("radar-play-btn");
-      if (playBtn) {
-        playBtn.textContent = "▶";
-        playBtn.classList.remove("playing");
-      }
-    }
-
-    function toggleRadarPlayback() {
-      if (radar.frames.length < 2) return;
-      if (radar.timer) return stopRadarAnimation();
-
-      const playBtn = $("radar-play-btn");
-      if (playBtn) {
-        playBtn.textContent = "⏸";
-        playBtn.classList.add("playing");
-      }
-      radar.timer = setInterval(() => setRadarFrame((radar.idx + 1) % radar.frames.length), 650);
-    }
-
-    async function loadRadarFrames() {
-      if (!radar.map || typeof L === "undefined") return;
-      const timeLabel = $("radar-time-label");
-      if (timeLabel) timeLabel.textContent = "Haetaan tutkaa...";
-
-      try {
-        const res = await fetch("https://api.rainviewer.com/public/weather-maps.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const host = json.host || "https://tilecache.rainviewer.com";
-        const past = Array.isArray(json.radar?.past) ? json.radar.past : [];
-        if (past.length === 0) throw new Error("Ei tutkakuvia");
-
-        stopRadarAnimation();
-        radar.frameLayers.forEach((layer) => radar.map.hasLayer(layer) && radar.map.removeLayer(layer));
-        radar.frames = past;
-
-        radar.frameLayers = past.map((frame, i) =>
-          L.tileLayer(`${host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-            maxNativeZoom: 7,
-            maxZoom: 15,
-            opacity: i === past.length - 1 ? 0.72 : 0,
-            zIndex: 10 + i
-          }).addTo(radar.map)
-        );
-
-        const slider = $("radar-slider");
-        if (slider) {
-          slider.min = "0";
-          slider.max = String(past.length - 1);
-          slider.value = String(past.length - 1);
-        }
-        setRadarFrame(past.length - 1);
-      } catch {
-        if (timeLabel) timeLabel.textContent = "Tutka tilapäisesti poissa";
-      }
-    }
-
-    /* ================= FMI OBSERVATIONS ================= */
-    function parseFmiObservations(xmlText, targetLat = null, targetLon = null) {
-      const xml = new DOMParser().parseFromString(xmlText, "application/xml");
-      const members = xml.getElementsByTagNameNS("*", "BsWfsElement");
-      const stations = {};
-
-      for (let i = 0; i < members.length; i++) {
-        const el = members[i];
-        const posStr = el.getElementsByTagNameNS("*", "pos")[0]?.textContent?.trim() || "default";
-        const time = el.getElementsByTagNameNS("*", "Time")[0]?.textContent?.trim();
-        const param = el.getElementsByTagNameNS("*", "ParameterName")[0]?.textContent?.trim();
-        const rawVal = el.getElementsByTagNameNS("*", "ParameterValue")[0]?.textContent?.trim();
-        if (!time || !param) continue;
-
-        if (!stations[posStr]) {
-          const [lat, lon] = posStr.split(/\s+/).map(parseFloat);
-          stations[posStr] = {
-            lat: Number.isNaN(lat) ? null : lat,
-            lon: Number.isNaN(lon) ? null : lon,
-            byTime: {}
-          };
-        }
-        const entry = (stations[posStr].byTime[time] ||= { time });
-        const num = rawVal && rawVal !== "NaN" ? parseFloat(rawVal) : null;
-        entry[param] = Number.isNaN(num) ? null : num;
-      }
-
-      const list = Object.values(stations);
-      if (list.length === 0) return [];
-
-      if (targetLat !== null && targetLon !== null && list.length > 1) {
-        list.sort((a, b) => {
-          const da = a.lat !== null ? Math.hypot(a.lat - targetLat, (a.lon - targetLon) * 0.5) : 999;
-          const db = b.lat !== null ? Math.hypot(b.lat - targetLat, (b.lon - targetLon) * 0.5) : 999;
-          return da - db;
-        });
-
-        const primaryRows = Object.values(list[0].byTime).sort((a, b) => new Date(b.time) - new Date(a.time));
-        for (let s = 1; s < list.length; s++) {
-          const backupMap = list[s].byTime;
-          primaryRows.forEach((r) => {
-            const b = backupMap[r.time];
-            if (!b) return;
-            ["t2m", "ws_10min", "wg_10min", "wd_10min", "rh", "r_1h", "snow_aws"].forEach((k) => {
-              if ((r[k] === null || r[k] === undefined) && b[k] !== null && b[k] !== undefined) r[k] = b[k];
-            });
-          });
-        }
-        return primaryRows;
-      }
-
-      return Object.values(list[0].byTime).sort((a, b) => new Date(b.time) - new Date(a.time));
-    }
-
-    async function fetchFmiRows(queryParam, params, startIso, endIso = null, targetLat = null, targetLon = null) {
-      const endPart = endIso ? `&endtime=${endIso}` : "";
-      const url = `https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple&${queryParam}&timestep=60&starttime=${startIso}${endPart}&parameters=${params}`;
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return parseFmiObservations(await res.text(), targetLat, targetLon);
-    }
-
-    async function fetchLocationObservations(loc) {
-      const card = $(`obs-card-${loc.key}`);
-      if (!card) return;
-
-      const start = new Date(Date.now() - 12 * 3600 * 1000);
-      start.setUTCMinutes(0, 0, 0);
-      const startIso = start.toISOString().replace(/\.\d{3}Z$/, "Z");
-      const inlineSearch = loc.isSearched ? buildInlineSearchBarHtml(loc.shortName) : "";
-
-      try {
-        const rows = await fetchFmiRows(
-          loc.fmiQuery,
-          "t2m,ws_10min,wg_10min,wd_10min,rh,r_1h,snow_aws",
-          startIso,
-          null,
-          loc.isSearched ? loc.lat : null,
-          loc.isSearched ? loc.lon : null
-        );
-        if (rows.length === 0) throw new Error("Ei havaintoja lähialueelta");
-
-        const missingRain = rows.every((r) => r.r_1h === null || r.r_1h === undefined);
-        const missingSnow = rows.every((r) => r.snow_aws === null || r.snow_aws === undefined);
-        let backupNote = "";
-
-        if ((missingRain || missingSnow) && loc.fmiBackupQuery) {
-          try {
-            const backupRows = await fetchFmiRows(loc.fmiBackupQuery, "r_1h,snow_aws", startIso);
-            const backupMap = Object.fromEntries(backupRows.map((br) => [br.time, br]));
-            rows.forEach((r) => {
-              const b = backupMap[r.time];
-              if (!b) return;
-              if ((r.r_1h === null || r.r_1h === undefined) && b.r_1h != null) r.r_1h = b.r_1h;
-              if ((r.snow_aws === null || r.snow_aws === undefined) && b.snow_aws != null) r.snow_aws = b.snow_aws;
-            });
-            backupNote = ` · sade/lumi: ${loc.fmiBackupName}`;
-          } catch {}
-        }
-
-        const latest = rows[0];
-        const snowVal = rows.find((r) => typeof r.snow_aws === "number")?.snow_aws ?? null;
-        const snowText = snowVal !== null ? (snowVal <= 0 ? "0 cm" : `${Math.round(snowVal)} cm`) : "–";
-        const windText = typeof latest.ws_10min === "number"
-          ? `${getWindArrowSvg(latest.wd_10min, 14)}${formatDecimal(latest.ws_10min, 1)} m/s${typeof latest.wg_10min === "number" ? ` (${Math.round(latest.wg_10min)})` : ""}`
-          : "–";
-        const rhText = typeof latest.rh === "number" ? `${Math.round(latest.rh)} %` : "–";
-
-        const obsChartHtml = renderSvgTempPrecipChart(
-          rows.slice(0, 12).reverse().filter((r) => typeof r.t2m === "number").map((r) => ({
-            temp: r.t2m,
-            precip: r.r_1h ?? 0,
-            label: formatTimeFi(r.time, true).slice(0, 2)
-          })),
-          "12 h lämpötila (°C) & sade (mm)"
-        );
-
-        const tableRowsHtml = rows.slice(0, 12).map((r) => {
-          const tClass = typeof r.t2m === "number" && r.t2m > 0 ? "above-zero" : "below-zero";
-          const tStr = typeof r.t2m === "number" ? `${formatDecimal(r.t2m, 1)}°` : "–";
-          const wStr = typeof r.ws_10min === "number"
-            ? `<span class="wind-inline">${getWindArrowSvg(r.wd_10min, 11)}${formatDecimal(r.ws_10min, 1)}</span>`
-            : "–";
-          return `
-            <div class="obs-row">
-              <span>${formatTimeFi(r.time, true)}</span>
-              <span class="${tClass}" style="font-weight:700;">${tStr}</span>
-              <span>${formatMm(r.r_1h ?? 0)}</span>
-              <span>${wStr}</span>
-              <span>${typeof r.rh === "number" ? `${Math.round(r.rh)} %` : "–"}</span>
-            </div>
-          `;
-        }).join("");
-
-        card.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>${escapeHtml(loc.stationTitle)}</h2>
-              <p class="card-meta">${loc.stationSub}${backupNote} · klo ${formatTimeFi(latest.time, true)}</p>
-            </div>
-          </div>
-          ${inlineSearch}
-
-          <div class="obs-metrics-top">
-            <div class="obs-metric-box obs-hist-trigger" role="button" tabindex="0"
-                 onclick="event.stopPropagation(); openObsHistoryModal('${loc.key}', 'temp')"
-                 title="Klikkaa avataksesi 10 päivän lämpötilahistorian">
-              <span class="obs-metric-label"><span>🌡️ Lämpötila</span><span class="hist-link-hint">10 vrk ↗</span></span>
-              <span class="obs-metric-val ${typeof latest.t2m === "number" && latest.t2m > 0 ? "above-zero" : "below-zero"}">${formatTempExact(latest.t2m)}</span>
-            </div>
-            <div class="obs-metric-box obs-hist-trigger" role="button" tabindex="0"
-                 onclick="event.stopPropagation(); openObsHistoryModal('${loc.key}', 'wind')"
-                 title="Klikkaa avataksesi 10 päivän tuulihistorian">
-              <span class="obs-metric-label"><span>💨 Tuuli (puuska)</span><span class="hist-link-hint">10 vrk ↗</span></span>
-              <span class="obs-metric-val">${windText}</span>
-            </div>
-          </div>
-
-          <div class="obs-metrics-bottom">
-            <div class="obs-metric-box obs-hist-trigger" role="button" tabindex="0"
-                 onclick="event.stopPropagation(); openObsHistoryModal('${loc.key}', 'rain')"
-                 title="Sade 1 h – klikkaa avataksesi 30 päivän sadetilaston">
-              <span class="obs-metric-label"><span>💧 Sade</span><span class="hist-link-hint">30 vrk ↗</span></span>
-              <span class="obs-metric-val">${formatMm(latest.r_1h ?? 0)}</span>
-            </div>
-            <div class="obs-metric-box obs-hist-trigger" role="button" tabindex="0"
-                 onclick="event.stopPropagation(); openObsHistoryModal('${loc.key}', 'snow')"
-                 title="Klikkaa avataksesi 30 päivän lumensyvyyshistorian">
-              <span class="obs-metric-label"><span>❄️ Lumi</span><span class="hist-link-hint">30 vrk ↗</span></span>
-              <span class="obs-metric-val">${snowText}</span>
-            </div>
-            <div class="obs-metric-box obs-hist-trigger" role="button" tabindex="0"
-                 onclick="event.stopPropagation(); openObsHistoryModal('${loc.key}', 'humidity')"
-                 title="Klikkaa avataksesi 30 päivän kosteustilaston">
-              <span class="obs-metric-label"><span>💦 Kosteus</span><span class="hist-link-hint">30 vrk ↗</span></span>
-              <span class="obs-metric-val">${rhText}</span>
-            </div>
-          </div>
-
-          ${obsChartHtml}
-
-          <div class="obs-table-header">
-            <span>Klo</span><span>Lämpö</span><span>Sade</span><span>Tuuli</span><span>Kosteus</span>
-          </div>
-          <div>${tableRowsHtml}</div>
-        `;
-      } catch (err) {
-        card.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>${escapeHtml(loc.stationTitle)}</h2>
-              <p class="card-meta">${loc.stationSub}</p>
-            </div>
-          </div>
-          ${inlineSearch}
-          <div class="status error">Havaintojen haku epäonnistui (${err.message}).</div>
-        `;
-      }
-    }
-
-    async function loadAllObservations() {
-      const btn = $("refresh-btn");
-      btn.disabled = true;
-      btn.classList.add("spinning");
-      await Promise.all(getAllLocations().map(fetchLocationObservations));
-      stampUpdatedTime();
-      btn.disabled = false;
-      btn.classList.remove("spinning");
-    }
-
-    /* ================= OBSERVATION HISTORY MODAL (10D & 30D) ================= */
-    async function fetchObsHistorySeriesForQuery(queryParam, targetLat = null, targetLon = null) {
-      const now = new Date();
-      now.setUTCMinutes(0, 0, 0);
-
-      const chunks = Array.from({ length: 5 }, (_, c) => ({
-        startIso: new Date(now.getTime() - (c + 1) * 6 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"),
-        endIso: new Date(now.getTime() - c * 6 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"),
-        params: c < 2 ? "t2m,ws_10min,wg_10min,r_1h,rh,snow_aws" : "r_1h,rh,snow_aws"
-      }));
-
-      const results = await Promise.all(
-        chunks.map((ch) => fetchFmiRows(queryParam, ch.params, ch.startIso, ch.endIso, targetLat, targetLon))
-      );
-
-      const rowsByTime = new Map();
-      results.flat().forEach((r) => r?.time && rowsByTime.set(r.time, r));
-
-      const byDate = {};
-      let latestRhVal = null, latestRhTime = 0;
-      let latestTempVal = null, latestTempTime = 0;
-      let latestWindVal = null, latestGustVal = null, latestWindTime = 0;
-
-      rowsByTime.forEach((r) => {
-        const ts = new Date(r.time).getTime();
-        const dateKey = new Date(r.time).toLocaleDateString("en-CA", { timeZone: "Europe/Helsinki" });
-        const entry = (byDate[dateKey] ||= {
-          tempSum: 0, tempCount: 0, tempMin: null, tempMax: null,
-          windSum: 0, windCount: 0, windMax: null, gustMax: null,
-          rainSum: 0, rainCount: 0, snowMax: null,
-          rhSum: 0, rhCount: 0, rhMin: null, rhMax: null
-        });
-
-        if (typeof r.t2m === "number" && !Number.isNaN(r.t2m)) {
-          entry.tempSum += r.t2m;
-          entry.tempCount += 1;
-          if (entry.tempMin === null || r.t2m < entry.tempMin) entry.tempMin = r.t2m;
-          if (entry.tempMax === null || r.t2m > entry.tempMax) entry.tempMax = r.t2m;
-          if (ts >= latestTempTime) {
-            latestTempTime = ts;
-            latestTempVal = Math.round(r.t2m * 10) / 10;
-          }
-        }
-        if (typeof r.ws_10min === "number" && !Number.isNaN(r.ws_10min)) {
-          const ws = Math.max(0, r.ws_10min);
-          entry.windSum += ws;
-          entry.windCount += 1;
-          if (entry.windMax === null || ws > entry.windMax) entry.windMax = ws;
-          if (ts >= latestWindTime) {
-            latestWindTime = ts;
-            latestWindVal = Math.round(ws * 10) / 10;
-            latestGustVal = typeof r.wg_10min === "number" && !Number.isNaN(r.wg_10min)
-              ? Math.round(Math.max(0, r.wg_10min) * 10) / 10
-              : null;
-          }
-        }
-        if (typeof r.wg_10min === "number" && !Number.isNaN(r.wg_10min)) {
-          const wg = Math.max(0, r.wg_10min);
-          if (entry.gustMax === null || wg > entry.gustMax) entry.gustMax = wg;
-        }
-        if (typeof r.r_1h === "number" && !Number.isNaN(r.r_1h)) {
-          entry.rainSum += Math.max(0, r.r_1h);
-          entry.rainCount += 1;
-        }
-        if (typeof r.snow_aws === "number" && !Number.isNaN(r.snow_aws)) {
-          const val = Math.max(0, Math.round(r.snow_aws));
-          if (entry.snowMax === null || val > entry.snowMax) entry.snowMax = val;
-        }
-        if (typeof r.rh === "number" && !Number.isNaN(r.rh)) {
-          const rh = Math.max(0, Math.min(100, r.rh));
-          entry.rhSum += rh;
-          entry.rhCount += 1;
-          if (entry.rhMin === null || rh < entry.rhMin) entry.rhMin = rh;
-          if (entry.rhMax === null || rh > entry.rhMax) entry.rhMax = rh;
-          if (ts >= latestRhTime) {
-            latestRhTime = ts;
-            latestRhVal = Math.round(rh);
-          }
-        }
-      });
-
-      const days = Array.from({ length: 30 }, (_, idx) => {
-        const dt = new Date(Date.now() - (29 - idx) * 86400000);
-        const dateKey = dt.toLocaleDateString("en-CA", { timeZone: "Europe/Helsinki" });
-        const shortLabel = dt.toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" });
-        const raw = byDate[dateKey];
-        return {
-          dateKey,
-          shortLabel,
-          fullLabel: `${WEEKDAYS[new Date(`${dateKey}T12:00:00`).getDay()]} ${shortLabel}`,
-          tempAvg: raw?.tempCount > 0 ? Math.round((raw.tempSum / raw.tempCount) * 10) / 10 : null,
-          tempMin: raw?.tempMin !== null && raw?.tempMin !== undefined ? Math.round(raw.tempMin * 10) / 10 : null,
-          tempMax: raw?.tempMax !== null && raw?.tempMax !== undefined ? Math.round(raw.tempMax * 10) / 10 : null,
-          windAvg: raw?.windCount > 0 ? Math.round((raw.windSum / raw.windCount) * 10) / 10 : null,
-          windMax: raw?.windMax !== null && raw?.windMax !== undefined ? Math.round(raw.windMax * 10) / 10 : null,
-          gustMax: raw?.gustMax !== null && raw?.gustMax !== undefined ? Math.round(raw.gustMax * 10) / 10 : null,
-          rain: raw?.rainCount > 0 ? Math.round(raw.rainSum * 10) / 10 : null,
-          snow: raw?.snowMax ?? null,
-          rhAvg: raw?.rhCount > 0 ? Math.round(raw.rhSum / raw.rhCount) : null,
-          rhMin: raw?.rhMin !== null && raw?.rhMin !== undefined ? Math.round(raw.rhMin) : null,
-          rhMax: raw?.rhMax !== null && raw?.rhMax !== undefined ? Math.round(raw.rhMax) : null
-        };
-      });
-
-      return { days, latestRhVal, latestTempVal, latestWindVal, latestGustVal };
-    }
-
-    async function getObsHistory(loc) {
-      if (state.obsHistory[loc.key]) return state.obsHistory[loc.key];
-
-      const primary = await fetchObsHistorySeriesForQuery(
-        loc.fmiQuery,
-        loc.isSearched ? loc.lat : null,
-        loc.isSearched ? loc.lon : null
-      );
-
-      const { days } = primary;
-      let { latestRhVal, latestTempVal, latestWindVal, latestGustVal } = primary;
-      let stationUsed = loc.stationTitle;
-
-      const recent10 = days.slice(-10);
-      const hasTemp = recent10.some((d) => d.tempAvg !== null);
-      const hasWind = recent10.some((d) => d.windAvg !== null);
-      const hasRain = days.some((d) => d.rain !== null);
-      const hasSnow = days.some((d) => d.snow !== null);
-      const hasRh = days.some((d) => d.rhAvg !== null);
-
-      if ((!hasTemp || !hasWind || !hasRain || !hasSnow || !hasRh) && loc.fmiBackupQuery) {
-        try {
-          const backup = await fetchObsHistorySeriesForQuery(loc.fmiBackupQuery);
-          const backupMap = Object.fromEntries(backup.days.map((bd) => [bd.dateKey, bd]));
-          const supplemented = [
-            ...(!hasTemp ? ["lämpö"] : []),
-            ...(!hasWind ? ["tuuli"] : []),
-            ...(!hasRain ? ["sade"] : []),
-            ...(!hasSnow ? ["lumi"] : []),
-            ...(!hasRh ? ["kosteus"] : [])
-          ];
-
-          days.forEach((d) => {
-            const b = backupMap[d.dateKey];
-            if (!b) return;
-            if (!hasTemp && d.tempAvg === null) {
-              d.tempAvg = b.tempAvg;
-              d.tempMin = b.tempMin;
-              d.tempMax = b.tempMax;
-            }
-            if (!hasWind && d.windAvg === null) {
-              d.windAvg = b.windAvg;
-              d.windMax = b.windMax;
-              d.gustMax = b.gustMax;
-            }
-            if (!hasRain && d.rain === null) d.rain = b.rain;
-            if (!hasSnow && d.snow === null) d.snow = b.snow;
-            if (!hasRh && d.rhAvg === null) {
-              d.rhAvg = b.rhAvg;
-              d.rhMin = b.rhMin;
-              d.rhMax = b.rhMax;
-            }
-          });
-          if (!hasTemp && latestTempVal === null) latestTempVal = backup.latestTempVal;
-          if (!hasWind && latestWindVal === null) {
-            latestWindVal = backup.latestWindVal;
-            latestGustVal = backup.latestGustVal;
-          }
-          if (!hasRh && latestRhVal === null) latestRhVal = backup.latestRhVal;
-          if (supplemented.length > 0) stationUsed = `${loc.stationTitle} (${supplemented.join("/")}: ${loc.fmiBackupName})`;
-        } catch {}
-      }
-
-      let lastKnownSnow = null;
-      days.forEach((d) => {
-        if (d.snow !== null) lastKnownSnow = d.snow;
-        else if (lastKnownSnow !== null) d.snow = lastKnownSnow;
-      });
-
-      return (state.obsHistory[loc.key] = {
-        days,
-        latestRhVal,
-        latestTempVal,
-        latestWindVal,
-        latestGustVal,
-        stationUsed
-      });
-    }
-
-    function buildHistoryChartModel(days, metric) {
-      const W = 560, H = 205, padL = 44, padR = 16, padT = 18, padB = 28;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const baseY = padT + plotH;
-      const getX = (i) => padL + (i / Math.max(days.length - 1, 1)) * plotW;
-
-      const isValid = (d) => {
-        if (metric === "temp") return d.tempAvg !== null;
-        if (metric === "wind") return d.windAvg !== null;
-        if (metric === "rain") return d.rain !== null;
-        if (metric === "snow") return d.snow !== null;
-        return d.rhAvg !== null;
-      };
-      const valid = days.map((d, idx) => ({ ...d, idx })).filter(isValid);
-      if (valid.length === 0) return null;
-
-      if (metric === "temp") {
-        const minObs = Math.min(...valid.map((p) => p.tempMin ?? p.tempAvg));
-        const maxObs = Math.max(...valid.map((p) => p.tempMax ?? p.tempAvg));
-        const yMin = Math.floor((minObs - 1) / 2) * 2;
-        const yMax = Math.ceil((maxObs + 1) / 2) * 2;
-        const span = Math.max(yMax - yMin, 4);
-        const getY = (val) => baseY - ((val - yMin) / span) * plotH;
-        const overallAvg = Math.round((valid.reduce((sum, p) => sum + p.tempAvg, 0) / valid.length) * 10) / 10;
-
-        const pts = valid.map((p) => {
-          const tMin = p.tempMin ?? p.tempAvg, tMax = p.tempMax ?? p.tempAvg;
-          return {
-            ...p,
-            x: getX(p.idx),
-            y: getY(p.tempAvg),
-            yMin: getY(tMin),
-            yMax: getY(tMax),
-            readout: `${p.fullLabel}: <strong>${formatTempExact(p.tempAvg)}</strong> (${formatDecimal(tMin, 1)}…${formatDecimal(tMax, 1)} °C)`
-          };
-        });
-
-        const midVal = Math.round(((yMin + yMax) / 2) * 10) / 10;
-        return {
-          W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-          zeroY: yMin < 0 && yMax > 0 ? getY(0) : null,
-          ticks: [yMin, midVal, yMax].map((v) => ({
-            y: getY(v),
-            label: `${Number.isInteger(v) ? v : formatDecimal(v, 1)} °C`
-          })),
-          points: pts,
-          initPoint: pts[pts.length - 1],
-          rightSummary: `10 vrk ka.: ${formatTempExact(overallAvg)}`
-        };
-      }
-
-      if (metric === "wind") {
-        const rawMax = Math.max(...valid.map((p) => p.gustMax ?? p.windMax ?? p.windAvg), 0);
-        const yMax = rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
-        const getY = (val) => baseY - (val / yMax) * plotH;
-        const peakGust = valid.reduce((best, p) => {
-          const val = p.gustMax ?? p.windMax ?? p.windAvg;
-          return val >= best.val ? { val, label: p.fullLabel } : best;
-        }, { val: 0, label: "" });
-
-        const pts = valid.map((p) => {
-          const gVal = p.gustMax ?? p.windMax;
-          return {
-            ...p,
-            x: getX(p.idx),
-            y: getY(p.windAvg),
-            yGust: gVal !== null && gVal !== undefined ? getY(gVal) : null,
-            readout: `${p.fullLabel}: <strong>${formatDecimal(p.windAvg, 1)} m/s</strong>${gVal !== null && gVal !== undefined ? ` (puuska ${formatDecimal(gVal, 1)} m/s)` : ""}`
-          };
-        });
-
-        return {
-          W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-          ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} m/s` })),
-          points: pts,
-          initPoint: pts[pts.length - 1],
-          rightSummary: `10 vrk ylin puuska: ${formatDecimal(peakGust.val, 1)} m/s`
-        };
-      }
-
-      if (metric === "rain") {
-        const rawMax = Math.max(...valid.map((p) => p.rain), 0);
-        const yMax = rawMax <= 5 ? 5 : rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
-        const getY = (val) => baseY - (val / yMax) * plotH;
-        const total = valid.reduce((sum, p) => sum + p.rain, 0);
-        const peak = valid.reduce((best, p) => (p.rain >= best.rain ? p : best), valid[0]);
-        const initPt = peak.rain > 0 ? peak : valid[valid.length - 1];
-
-        return {
-          W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-          ticks: [0, yMax / 2, yMax].map((v) => ({
-            y: getY(v),
-            label: Number.isInteger(v) ? `${v} mm` : `${formatDecimal(v, 1)} mm`
-          })),
-          points: valid.map((p) => ({
-            ...p,
-            x: getX(p.idx),
-            y: getY(p.rain),
-            readout: `${p.fullLabel}: <strong>${formatMm(p.rain)}</strong>`
-          })),
-          initPoint: {
-            x: getX(initPt.idx),
-            y: getY(initPt.rain),
-            readout: `${peak.rain > 0 ? `Sateisin (${peak.fullLabel})` : `Viimeisin (${initPt.fullLabel})`}: <strong>${formatMm(initPt.rain)}</strong>`
-          },
-          rightSummary: `30 vrk yht.: ${formatMm(total)}`
-        };
-      }
-
-      if (metric === "humidity") {
-        const minObs = Math.min(...valid.map((p) => p.rhMin ?? p.rhAvg));
-        const yMin = Math.min(60, Math.max(0, Math.floor((minObs - 5) / 10) * 10));
-        const yMax = 100;
-        const span = Math.max(yMax - yMin, 10);
-        const getY = (val) => baseY - ((val - yMin) / span) * plotH;
-        const overallAvg = Math.round(valid.reduce((sum, p) => sum + p.rhAvg, 0) / valid.length);
-        const pts = valid.map((p) => {
-          const rMin = p.rhMin ?? p.rhAvg, rMax = p.rhMax ?? p.rhAvg;
-          return {
-            ...p,
-            x: getX(p.idx),
-            y: getY(p.rhAvg),
-            yMin: getY(rMin),
-            yMax: getY(rMax),
-            readout: `${p.fullLabel}: <strong>${p.rhAvg} %</strong> (${rMin}–${rMax} %)`
-          };
-        });
-
-        return {
-          W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-          ticks: [yMin, Math.round((yMin + yMax) / 2), yMax].map((v) => ({ y: getY(v), label: `${v} %` })),
-          points: pts,
-          initPoint: pts[pts.length - 1],
-          rightSummary: `30 vrk ka.: ${overallAvg} %`
-        };
-      }
-
-      const rawMax = Math.max(...valid.map((p) => p.snow), 0);
-      const yMax = rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
-      const getY = (val) => baseY - (val / yMax) * plotH;
-      const pts = valid.map((p) => ({
-        ...p,
-        x: getX(p.idx),
-        y: getY(p.snow),
-        readout: `${p.fullLabel}: <strong>${p.snow} cm</strong>`
-      }));
-
-      return {
-        W, H, padL, padR, padT, plotW, plotH, baseY, getX,
-        ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} cm` })),
-        points: pts,
-        initPoint: pts[pts.length - 1],
-        rightSummary: `30 vrk ylin: ${rawMax} cm`
-      };
-    }
-
-    function renderObsHistorySvg(days, metric, model) {
-      if (!model) {
-        const names = {
-          temp: "lämpötilamittauksia",
-          wind: "tuulimittauksia",
-          rain: "sademäärämittauksia",
-          snow: "lumensyvyysmittauksia",
-          humidity: "ilmankosteusmittauksia"
-        };
-        const spanText = metric === "temp" || metric === "wind" ? "10" : "30";
-        return `<div class="status">Tältä havaintoasemalta ei ole saatavilla ${names[metric] || "mittauksia"} viimeiseltä ${spanText} päivältä.</div>`;
-      }
-
-      const { W, H, padL, padR, padT, plotW, baseY, getX, ticks, points, initPoint, rightSummary, zeroY } = model;
-      const gridSvg = ticks.map((t, idx) => `
-        <line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1" ${idx > 0 ? 'stroke-dasharray="3,3"' : ""}/>
-        <text x="${padL - 6}" y="${(t.y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${t.label}</text>
-      `).join("");
-
-      const zeroLineSvg = typeof zeroY === "number"
-        ? `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2,2" opacity="0.65"/>`
-        : "";
-
-      const xStep = days.length <= 12 ? 2 : 5;
-      const xLabelsSvg = days.map((d, i) =>
-        (i % xStep === 0 || i === days.length - 1)
-          ? `<text x="${getX(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${d.shortLabel}</text>`
-          : ""
-      ).join("");
-
-      let seriesSvg = "";
-      if (metric === "rain") {
-        const barW = Math.max(6, Math.min(13, (plotW / days.length) * 0.68));
-        seriesSvg = points.map((p) => {
-          const bh = p.rain > 0 ? Math.max(3, baseY - p.y) : 1.5;
-          return `<rect x="${(p.x - barW / 2).toFixed(1)}" y="${(baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>`;
-        }).join("");
-      } else {
-        const dotRadius = days.length <= 12 ? "3.4" : "2.7";
-        const lineStr = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-        const dotsSvg = points.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${dotRadius}" fill="var(--accent)"/>`).join("");
-        let areaSvg = "";
-
-        if (metric === "humidity" || metric === "temp") {
-          areaSvg = `<path d="M ${points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" L ")} L ${[...points].reverse().map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" L ")} Z" fill="var(--accent)" opacity="0.16"/>`;
-        } else if (metric === "wind") {
-          const gustPts = points.filter((p) => typeof p.yGust === "number");
-          const gustLineSvg = gustPts.length >= 2
-            ? `<polyline fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6" points="${gustPts.map((p) => `${p.x.toFixed(1)},${p.yGust.toFixed(1)}`).join(" ")}"/>`
-            : "";
-          areaSvg = `<defs><linearGradient id="windAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/></linearGradient></defs>
-             <path d="M ${points[0].x.toFixed(1)},${baseY.toFixed(1)} L ${points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" L ")} L ${points[points.length - 1].x.toFixed(1)},${baseY.toFixed(1)} Z" fill="url(#windAreaGrad)"/>
-             ${gustLineSvg}`;
-        } else {
-          areaSvg = `<defs><linearGradient id="snowAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/></linearGradient></defs>
-             <path d="M ${points[0].x.toFixed(1)},${baseY.toFixed(1)} L ${points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" L ")} L ${points[points.length - 1].x.toFixed(1)},${baseY.toFixed(1)} Z" fill="url(#snowAreaGrad)"/>`;
-        }
-
-        seriesSvg = `${areaSvg}<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${lineStr}"/>${dotsSvg}`;
-      }
-
-      return `
-        <div class="hist-chart-card">
-          <div class="hist-chart-readout" id="hist-chart-readout">
-            <span>${initPoint.readout}</span>
-            <span>${rightSummary}</span>
-          </div>
-          <svg id="obs-history-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Havaintograafi">
-            ${gridSvg}${zeroLineSvg}${seriesSvg}${xLabelsSvg}
-            <line id="hist-hover-line" x1="${initPoint.x.toFixed(1)}" y1="${padT}" x2="${initPoint.x.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3,2" opacity="0.8"/>
-            <circle id="hist-hover-dot" cx="${initPoint.x.toFixed(1)}" cy="${initPoint.y.toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--card-bg)" stroke-width="2"/>
-          </svg>
-        </div>
-      `;
-    }
-
-    function attachObsChartInteractions(model) {
-      const svg = $("obs-history-svg"), readout = $("hist-chart-readout");
-      const line = $("hist-hover-line"), dot = $("hist-hover-dot");
-      if (!svg || !readout || !line || !dot || !model) return;
-
-      const onPointer = (e) => {
-        const rect = svg.getBoundingClientRect();
-        if (!rect.width) return;
-        const svgX = ((e.clientX - rect.left) / rect.width) * model.W;
-        const nearest = model.points.reduce((best, p) => (Math.abs(p.x - svgX) < Math.abs(best.x - svgX) ? p : best), model.points[0]);
-
-        const cx = nearest.x.toFixed(1), cy = nearest.y.toFixed(1);
-        line.setAttribute("x1", cx);
-        line.setAttribute("x2", cx);
-        dot.setAttribute("cx", cx);
-        dot.setAttribute("cy", cy);
-        readout.innerHTML = `<span>${nearest.readout}</span><span>${model.rightSummary}</span>`;
-      };
-
-      svg.addEventListener("pointermove", onPointer);
-      svg.addEventListener("pointerdown", onPointer);
-    }
-
-    function buildObsStatsGridHtml(historyData, metric) {
-      const { days, latestRhVal, latestTempVal, latestWindVal, latestGustVal } = historyData;
-      const cards = (items) => `<div class="hist-stats-grid">${items.map(([label, val, sub]) => `
-        <div class="hist-stat-card">
-          <span class="hist-stat-label">${label}</span>
-          <span class="hist-stat-value">${val}</span>
-          <span class="hist-stat-sub">${sub}</span>
-        </div>`).join("")}</div>`;
-
-      if (metric === "temp") {
-        const days10 = days.slice(-10);
-        const valid = days10.filter((d) => d.tempAvg !== null);
-        const avg = valid.length ? Math.round((valid.reduce((sum, d) => sum + d.tempAvg, 0) / valid.length) * 10) / 10 : null;
-        const minT = valid.length ? Math.min(...valid.map((d) => d.tempMin ?? d.tempAvg)) : null;
-        const maxT = valid.length ? Math.max(...valid.map((d) => d.tempMax ?? d.tempAvg)) : null;
-        const nowT = latestTempVal ?? (valid.length ? valid[valid.length - 1].tempAvg : null);
-        return cards([
-          ["Nyt", nowT !== null ? formatTempExact(nowT) : "–", "Tuorein havainto"],
-          ["10 vrk keskiarvo", avg !== null ? formatTempExact(avg) : "–", "Päiväkeskiarvo"],
-          ["Vaihteluväli", minT !== null ? `${formatDecimal(minT, 1)}…${formatDecimal(maxT, 1)} °C` : "–", "Alin ja ylin havainto"]
-        ]);
-      }
-
-      if (metric === "wind") {
-        const days10 = days.slice(-10);
-        const valid = days10.filter((d) => d.windAvg !== null);
-        const avg = valid.length ? Math.round((valid.reduce((sum, d) => sum + d.windAvg, 0) / valid.length) * 10) / 10 : null;
-        const peak = valid.reduce((best, d) => {
-          const val = d.gustMax ?? d.windMax ?? d.windAvg;
-          return !best || val >= best.val ? { val, label: d.shortLabel } : best;
-        }, null);
-        const nowW = latestWindVal ?? (valid.length ? valid[valid.length - 1].windAvg : null);
-        const nowText = nowW !== null
-          ? `${formatDecimal(nowW, 1)} m/s${latestGustVal !== null ? ` (${Math.round(latestGustVal)})` : ""}`
-          : "–";
-        return cards([
-          ["Nyt", nowText, "Tuorein havainto"],
-          ["10 vrk keskituuli", avg !== null ? `${formatDecimal(avg, 1)} m/s` : "–", "Päiväkeskiarvo"],
-          ["Voimakkain puuska", peak ? `${formatDecimal(peak.val, 1)} m/s` : "–", peak ? peak.label : "Ei dataa"]
-        ]);
-      }
-
-      if (metric === "rain") {
-        const valid = days.filter((d) => d.rain !== null);
-        const total = valid.reduce((sum, d) => sum + d.rain, 0);
-        const rainyDays = valid.filter((d) => d.rain >= 0.2).length;
-        const peak = valid.reduce((best, d) => (!best || d.rain >= best.rain ? d : best), null);
-        return cards([
-          ["30 vrk yhteensä", valid.length ? formatMm(total) : "–", "Koko jakson kertymä"],
-          ["Sateisin päivä", peak ? formatMm(peak.rain) : "–", peak && peak.rain > 0 ? peak.shortLabel : "Ei sadetta"],
-          ["Sadepäivät", valid.length ? `${rainyDays} pv` : "–", "≥ 0,2 mm sadetta"]
-        ]);
-      }
-
-      if (metric === "humidity") {
-        const valid = days.filter((d) => d.rhAvg !== null);
-        const avg = valid.length ? Math.round(valid.reduce((sum, d) => sum + d.rhAvg, 0) / valid.length) : null;
-        const minRh = valid.length ? Math.min(...valid.map((d) => d.rhMin ?? d.rhAvg)) : null;
-        const maxRh = valid.length ? Math.max(...valid.map((d) => d.rhMax ?? d.rhAvg)) : null;
-        const nowRh = latestRhVal ?? (valid.length ? valid[valid.length - 1].rhAvg : null);
-        return cards([
-          ["Nyt", nowRh !== null ? `${nowRh} %` : "–", "Tuorein havainto"],
-          ["30 vrk keskiarvo", avg !== null ? `${avg} %` : "–", "Päiväkeskiarvo"],
-          ["Vaihteluväli", minRh !== null ? `${minRh}–${maxRh} %` : "–", "Alin ja ylin havainto"]
-        ]);
-      }
-
-      const valid = days.filter((d) => d.snow !== null);
-      const curr = valid.length ? valid[valid.length - 1].snow : null;
-      const first = valid.length ? valid[0].snow : null;
-      const peak = valid.reduce((best, d) => (!best || d.snow >= best.snow ? d : best), null);
-      const diff = curr !== null && first !== null ? curr - first : null;
-      return cards([
-        ["Nyt", curr !== null ? `${curr} cm` : "–", "Tuorein havainto"],
-        ["30 vrk ylin", peak ? `${peak.snow} cm` : "–", peak ? peak.shortLabel : "Ei dataa"],
-        ["30 vrk muutos", diff === null ? "–" : `${diff > 0 ? "+" : ""}${diff} cm`, "Alusta tähän päivään"]
-      ]);
-    }
-
-    async function openObsHistoryModal(locationKey, metric = "rain") {
-      state.histLocKey = locationKey;
-      state.histMetric = metric;
-
-      const loc = getLocationByKey(locationKey);
-      const titles = {
-        temp: [`🌡️ Lämpötila – ${loc.shortName} (10 vrk)`, `${loc.stationTitle} · vuorokauden lämpötila (°C)`],
-        wind: [`💨 Tuuli – ${loc.shortName} (10 vrk)`, `${loc.stationTitle} · keskituuli ja puuskat (m/s)`],
-        rain: [`💧 Sademäärä – ${loc.shortName} (30 vrk)`, `${loc.stationTitle} · vuorokauden sadekertymä (mm)`],
-        snow: [`❄️ Lumensyvyys – ${loc.shortName} (30 vrk)`, `${loc.stationTitle} · päivittäinen lumensyvyys (cm)`],
-        humidity: [`💦 Ilmankosteus – ${loc.shortName} (30 vrk)`, `${loc.stationTitle} · suhteellinen kosteus (%)`]
-      };
-
-      const [title, sub] = titles[metric] || titles.rain;
-      $("obs-modal-title").textContent = title;
-      $("obs-modal-sub").textContent = sub;
-
-      document.querySelectorAll("#obs-modal-metric-tabs .hist-modal-tab").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-metric") === metric);
-      });
-      $("obs-modal-loc-tabs").innerHTML = getAllLocations().map((l) => `
-        <button class="hist-modal-tab ${l.key === locationKey ? "active" : ""}"
-                onclick="openObsHistoryModal('${l.key}', state.histMetric)">
-          ${l.isSearched ? "🔍 " : ""}${escapeHtml(l.shortName)}
-        </button>
-      `).join("");
-
-      const bodyEl = $("obs-modal-body");
-      if (!state.obsHistory[loc.key]) {
-        bodyEl.innerHTML = `<div class="status">Haetaan havaintotilastoja...</div>`;
-      }
-      $("obs-history-modal").classList.remove("hidden");
-
-      try {
-        const historyData = await getObsHistory(loc);
-        if (state.histLocKey !== locationKey || state.histMetric !== metric) return;
-
-        $("obs-modal-sub").textContent = `Havaintoasema: ${historyData.stationUsed}`;
-        const chartDays = (metric === "temp" || metric === "wind") ? historyData.days.slice(-10) : historyData.days;
-        const chartModel = buildHistoryChartModel(chartDays, metric);
-        bodyEl.innerHTML = buildObsStatsGridHtml(historyData, metric) + renderObsHistorySvg(chartDays, metric, chartModel);
-        attachObsChartInteractions(chartModel);
-      } catch (err) {
-        if (state.histLocKey !== locationKey || state.histMetric !== metric) return;
-        bodyEl.innerHTML = `<div class="status error">Havaintotilaston haku epäonnistui (${err.message}).</div>`;
-      }
-    }
-
-    function closeObsHistoryModal() {
-      $("obs-history-modal").classList.add("hidden");
-    }
-
-    /* ================= GLOBAL KEYBOARD & INIT ================= */
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeForecastChartModal();
-        closeObsHistoryModal();
-        closeInstallModal();
-      } else if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.('[role="button"][tabindex="0"]')) {
-        e.preventDefault();
-        e.target.click();
-      }
-    });
-
-    initPwaSupport();
-    syncMetaThemeColor();
-    initSavedPreferences();
-    loadAllWeather();
-  </script>
-</body>
-</html>
