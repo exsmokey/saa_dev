@@ -1200,7 +1200,7 @@
     </div>
   </div>
 
-  <!-- Havaintotilasto-modaali (10 vrk & 30 vrk) -->
+  <!-- Havaintotilasto-modaali (14 vrk & 30 vrk) -->
   <div class="modal-backdrop hidden" id="obs-history-modal" onclick="if(event.target===this)closeModal('obs-history-modal')">
     <div class="hist-modal" role="dialog" aria-modal="true" aria-labelledby="obs-modal-title">
       <div class="hist-modal-header">
@@ -2812,8 +2812,8 @@
           <div class="card-header"><div><h2>${escapeHtml(loc.stationTitle)}</h2><p class="card-meta">${escapeHtml(loc.stationSub)}${backupNote} · klo ${formatTimeFi(latest.time, true)}</p></div></div>
           ${inlineSearch}
           <div class="obs-metrics-top">
-            ${metricBox("temp", "🌡️ Lämpötila", "10 vrk ↗", formatTempExact(latest.t2m), isNum(latest.t2m) && latest.t2m > 0 ? "above-zero" : "below-zero", "Klikkaa avataksesi 10 päivän lämpötilahistorian")}
-            ${metricBox("wind", "💨 Tuuli (puuska)", "10 vrk ↗", windText, "", "Klikkaa avataksesi 10 päivän tuulihistorian")}
+            ${metricBox("temp", "🌡️ Lämpötila", "14 vrk ↗", formatTempExact(latest.t2m), isNum(latest.t2m) && latest.t2m > 0 ? "above-zero" : "below-zero", "Klikkaa avataksesi 14 päivän lämpötilahistorian")}
+            ${metricBox("wind", "💨 Tuuli (puuska)", "14 vrk ↗", windText, "", "Klikkaa avataksesi 14 päivän tuulihistorian")}
           </div>
           <div class="obs-metrics-bottom">
             ${metricBox("rain", "💧 Sade", "30 vrk ↗", formatMm(latest.r_1h ?? 0), "", "Sade 1 h – klikkaa avataksesi 30 päivän sadetilaston")}
@@ -2843,15 +2843,16 @@
       btn.classList.remove("spinning");
     }
 
-    /* ================= OBSERVATION HISTORY MODAL (10D & 30D) ================= */
+    /* ================= OBSERVATION HISTORY MODAL (14D & 30D) ================= */
     async function fetchObsHistorySeriesForQuery(queryParam, targetLat = null, targetLon = null) {
       const now = new Date();
       now.setUTCMinutes(0, 0, 0);
 
+      // 3 × 6 vrk = 18 vrk takaa täyden kattavuuden 14 vrk lämpötila- ja tuulihistorialle
       const chunks = Array.from({ length: 5 }, (_, c) => ({
         startIso: new Date(now.getTime() - (c + 1) * 518400000).toISOString().replace(/\.\d{3}Z$/, "Z"),
         endIso: new Date(now.getTime() - c * 518400000).toISOString().replace(/\.\d{3}Z$/, "Z"),
-        params: c < 2 ? "t2m,ws_10min,wg_10min,r_1h,rh,snow_aws" : "r_1h,rh,snow_aws"
+        params: c < 3 ? "t2m,ws_10min,wg_10min,r_1h,rh,snow_aws" : "r_1h,rh,snow_aws"
       }));
 
       const settled = await Promise.allSettled(
@@ -2949,10 +2950,10 @@
       let { latestRhVal, latestTempVal, latestWindVal, latestGustVal } = primary;
       let stationUsed = loc.stationTitle;
 
-      const recent10 = days.slice(-10);
+      const recent14 = days.slice(-14);
       const missing = {
-        temp: !recent10.some((d) => d.tempAvg !== null),
-        wind: !recent10.some((d) => d.windAvg !== null),
+        temp: !recent14.some((d) => d.tempAvg !== null),
+        wind: !recent14.some((d) => d.windAvg !== null),
         rain: !days.some((d) => d.rain !== null),
         snow: !days.some((d) => d.snow !== null),
         rh: !days.some((d) => d.rhAvg !== null)
@@ -3011,7 +3012,7 @@
           W, H, padL, padR, padT, plotW, baseY, getX,
           zeroY: yMin < 0 && yMax > 0 ? getY(0) : null,
           ticks: [yMin, round1((yMin + yMax) / 2), yMax].map((v) => ({ y: getY(v), label: `${Number.isInteger(v) ? v : formatDecimal(v, 1)} °C` })),
-          points, initPoint: points[points.length - 1], rightSummary: `10 vrk ka.: ${formatTempExact(avg)}`
+          points, initPoint: points[points.length - 1], rightSummary: `14 vrk ka.: ${formatTempExact(avg)}`
         };
       }
 
@@ -3026,7 +3027,7 @@
         return {
           W, H, padL, padR, padT, plotW, baseY, getX,
           ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} m/s` })),
-          points, initPoint: points[points.length - 1], rightSummary: `10 vrk ylin puuska: ${formatDecimal(rawMax, 1)} m/s`
+          points, initPoint: points[points.length - 1], rightSummary: `14 vrk ylin puuska: ${formatDecimal(rawMax, 1)} m/s`
         };
       }
 
@@ -3076,13 +3077,15 @@
     function renderObsHistorySvg(days, metric, model) {
       if (!model) {
         const names = { temp: "lämpötilamittauksia", wind: "tuulimittauksia", rain: "sademäärämittauksia", snow: "lumensyvyysmittauksia", humidity: "ilmankosteusmittauksia" };
-        return `<div class="status">Tältä havaintoasemalta ei ole saatavilla ${names[metric] || "mittauksia"} viimeiseltä ${metric === "temp" || metric === "wind" ? "10" : "30"} päivältä.</div>`;
+        return `<div class="status">Tältä havaintoasemalta ei ole saatavilla ${names[metric] || "mittauksia"} viimeiseltä ${metric === "temp" || metric === "wind" ? "14" : "30"} päivältä.</div>`;
       }
 
       const { H, plotW, baseY, getX, points } = model;
-      const xStep = days.length <= 12 ? 2 : 5;
-      const xLabels = days.map((d, i) => (i % xStep === 0 || i === days.length - 1)
-        ? `<text x="${getX(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${d.shortLabel}</text>` : "").join("");
+      const shortSpan = days.length <= 15;
+      const xLabels = days.map((d, i) => {
+        const show = shortSpan ? ((days.length - 1 - i) % 2 === 0) : (i % 5 === 0 || i === days.length - 1);
+        return show ? `<text x="${getX(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${d.shortLabel}</text>` : "";
+      }).join("");
 
       let seriesSvg;
       if (metric === "rain") {
@@ -3092,7 +3095,7 @@
           return `<rect x="${(p.x - barW / 2).toFixed(1)}" y="${(baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>`;
         }).join("");
       } else {
-        const r = days.length <= 12 ? "3.4" : "2.7";
+        const r = shortSpan ? "3.2" : "2.7";
         const linePts = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
         let areaSvg = "";
 
@@ -3117,26 +3120,26 @@
       const { days, latestRhVal, latestTempVal, latestWindVal, latestGustVal } = historyData;
 
       if (metric === "temp") {
-        const valid = days.slice(-10).filter((d) => d.tempAvg !== null);
+        const valid = days.slice(-14).filter((d) => d.tempAvg !== null);
         const avg = valid.length ? round1(valid.reduce((s, d) => s + d.tempAvg, 0) / valid.length) : null;
         const minT = valid.length ? Math.min(...valid.map((d) => d.tempMin ?? d.tempAvg)) : null;
         const maxT = valid.length ? Math.max(...valid.map((d) => d.tempMax ?? d.tempAvg)) : null;
         const nowT = latestTempVal ?? (valid.length ? valid[valid.length - 1].tempAvg : null);
         return renderStatsGrid([
           ["Nyt", nowT !== null ? formatTempExact(nowT) : "–", "Tuorein havainto"],
-          ["10 vrk keskiarvo", avg !== null ? formatTempExact(avg) : "–", "Päiväkeskiarvo"],
+          ["14 vrk keskiarvo", avg !== null ? formatTempExact(avg) : "–", "Päiväkeskiarvo"],
           ["Vaihteluväli", minT !== null ? `${formatDecimal(minT, 1)}…${formatDecimal(maxT, 1)} °C` : "–", "Alin ja ylin havainto"]
         ]);
       }
 
       if (metric === "wind") {
-        const valid = days.slice(-10).filter((d) => d.windAvg !== null);
+        const valid = days.slice(-14).filter((d) => d.windAvg !== null);
         const avg = valid.length ? round1(valid.reduce((s, d) => s + d.windAvg, 0) / valid.length) : null;
         const peak = valid.reduce((b, d) => { const v = d.gustMax ?? d.windMax ?? d.windAvg; return !b || v >= b.val ? { val: v, label: d.shortLabel } : b; }, null);
         const nowW = latestWindVal ?? (valid.length ? valid[valid.length - 1].windAvg : null);
         return renderStatsGrid([
           ["Nyt", nowW !== null ? `${formatDecimal(nowW, 1)} m/s${latestGustVal !== null ? ` (${Math.round(latestGustVal)})` : ""}` : "–", "Tuorein havainto"],
-          ["10 vrk keskituuli", avg !== null ? `${formatDecimal(avg, 1)} m/s` : "–", "Päiväkeskiarvo"],
+          ["14 vrk keskituuli", avg !== null ? `${formatDecimal(avg, 1)} m/s` : "–", "Päiväkeskiarvo"],
           ["Voimakkain puuska", peak ? `${formatDecimal(peak.val, 1)} m/s` : "–", peak ? peak.label : "Ei dataa"]
         ]);
       }
@@ -3182,8 +3185,8 @@
 
       const loc = getLocationByKey(locationKey);
       const meta = {
-        temp: [`🌡️ Lämpötila – ${loc.shortName} (10 vrk)`, `${loc.stationTitle} · vuorokauden lämpötila (°C)`],
-        wind: [`💨 Tuuli – ${loc.shortName} (10 vrk)`, `${loc.stationTitle} · keskituuli ja puuskat (m/s)`],
+        temp: [`🌡️ Lämpötila – ${loc.shortName} (14 vrk)`, `${loc.stationTitle} · vuorokauden lämpötila (°C)`],
+        wind: [`💨 Tuuli – ${loc.shortName} (14 vrk)`, `${loc.stationTitle} · keskituuli ja puuskat (m/s)`],
         rain: [`💧 Sademäärä – ${loc.shortName} (30 vrk)`, `${loc.stationTitle} · vuorokauden sadekertymä (mm)`],
         snow: [`❄️ Lumensyvyys – ${loc.shortName} (30 vrk)`, `${loc.stationTitle} · päivittäinen lumensyvyys (cm)`],
         humidity: [`💦 Ilmankosteus – ${loc.shortName} (30 vrk)`, `${loc.stationTitle} · suhteellinen kosteus (%)`]
@@ -3207,7 +3210,7 @@
         if (state.histLocKey !== locationKey || state.histMetric !== metric) return;
 
         $("obs-modal-sub").textContent = `Havaintoasema: ${historyData.stationUsed}`;
-        const chartDays = (metric === "temp" || metric === "wind") ? historyData.days.slice(-10) : historyData.days;
+        const chartDays = (metric === "temp" || metric === "wind") ? historyData.days.slice(-14) : historyData.days;
         const chartModel = buildHistoryChartModel(chartDays, metric);
         bodyEl.innerHTML = buildObsStatsGridHtml(historyData, metric) + renderObsHistorySvg(chartDays, metric, chartModel);
         attachModalChartInteractions("obs", chartModel);
